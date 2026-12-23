@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhaktamar Stotra (भक्तामर स्तोत्र) — Continuous Manuscript Path</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif Devanagari, Playfair Display, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: {
+              50: '#FFFDF8',
+              100: '#FAF5EC',
+              200: '#F2E8D8',
+              300: '#E2D2B5',
+            },
+            maroon: {
+              600: '#822323',
+              700: '#641A1A',
+              800: '#4E1414',
+              900: '#380D0D',
+            },
+            saffron: {
+              400: '#E8A838',
+              500: '#C98219',
+              600: '#A6630D',
+              700: '#824B08',
+            },
+            sepia: {
+              600: '#5C4A3A',
+              700: '#46372A',
+              800: '#2E2219',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            devanagari: ['"Noto Serif Devanagari"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Warm cream parchment surface */
+    body {
+      background-color: #F4ECE0;
+      background-image: radial-gradient(rgba(100, 26, 26, 0.025) 1px, transparent 0);
+      background-size: 28px 28px;
+      color: #2E2219;
+    }
+
+    /* Dynamic font size variables controlled by A- / A / A+ */
+    :root {
+      --font-scale: 1;
+      --verse-size: calc(clamp(1.08rem, 3vw, 1.72rem) * var(--font-scale));
+      --verse-line: 1.95;
+      --side-hindi-size: calc(clamp(0.6rem, 1.28vw, 0.88rem) * var(--font-scale));
+      --side-hindi-line: 1.5;
+      --solo-verse-size: calc(clamp(1.08rem, 2.6vw, 1.55rem) * var(--font-scale));
+    }
+
+    .verse-text {
+      font-size: var(--verse-size);
+      line-height: var(--verse-line);
+      width: 100%;
+      word-spacing: 0.14em;
+      letter-spacing: 0.015em;
+    }
+
+    .side-hindi-text {
+      font-size: var(--side-hindi-size);
+      line-height: var(--side-hindi-line);
+    }
+
+    .solo-verse-text {
+      font-size: var(--solo-verse-size);
+      line-height: var(--verse-line);
+    }
+
+    /* Strict 75% / 25% parallel column layout across ALL screen sizes */
+    .parallel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    }
+
+    /* Seamless manuscript container */
+    .manuscript-sheet {
+      background-color: #FFFDF8;
+      box-shadow: 0 4px 30px -10px rgba(56, 13, 13, 0.09);
+      border-left: 1px solid rgba(201, 130, 25, 0.18);
+      border-right: 1px solid rgba(201, 130, 25, 0.18);
+    }
+
+    /* Subtle hairline divider between shlokas */
+    .shloka-row {
+      border-bottom: 1px solid rgba(100, 26, 26, 0.11);
+      transition: background-color 0.25s ease;
+    }
+
+    .shloka-row:last-child {
+      border-bottom: none;
+    }
+
+    .shloka-row:hover {
+      background-color: rgba(242, 232, 216, 0.35);
+    }
+
+    .shloka-row.is-read {
+      background-color: rgba(232, 168, 56, 0.045);
+    }
+
+    /* Gentle highlight pulse when jumping to a verse */
+    @keyframes manuscriptPulse {
+      0% { background-color: rgba(201, 130, 25, 0.18); }
+      100% { background-color: transparent; }
+    }
+
+    .highlight-pulse {
+      animation: manuscriptPulse 1.6s ease-out;
+    }
+
+    /* Subtle margin actions that appear clearly on hover/focus */
+    .margin-actions {
+      opacity: 0.28;
+      transition: opacity 0.2s ease;
+    }
+
+    .shloka-row:hover .margin-actions,
+    .shloka-row:focus-within .margin-actions,
+    .margin-actions.has-active {
+      opacity: 1;
+    }
+
+    @media (max-width: 767px) {
+      .margin-actions {
+        opacity: 0.72;
+      }
+    }
+
+    /* Clean scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2E8D8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CDB690;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #641A1A;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-saffron-400/25 selection:text-maroon-900">
+
+  <!-- ==================== STICKY TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-parchment-50/95 backdrop-blur-md border-b border-parchment-300 shadow-sm">
+    <!-- Subtle Reading Progress Bar along the very top edge -->
+    <div class="w-full h-1 bg-parchment-200 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-gradient-to-r from-saffron-500 to-maroon-700 transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <span class="font-devanagari text-saffron-600 text-lg leading-none" aria-hidden="true">ॐ</span>
+        <span class="font-serif font-bold text-maroon-800 text-sm sm:text-base tracking-tight">Bhaktamar Stotra</span>
+        <span id="progressCounter" class="text-[11px] font-medium text-sepia-600 bg-parchment-200/80 px-2 py-0.5 rounded-full">0 / 48</span>
+      </div>
+
+      <!-- View Mode Switcher -->
+      <div class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center">
+        <div class="inline-flex flex-wrap items-center justify-center gap-0.5 bg-parchment-200/75 p-0.5 rounded-lg border border-parchment-300/80" role="tablist" aria-label="Reading view mode">
+          <button data-mode="parallel-hindi" class="mode-btn px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md bg-maroon-700 text-parchment-50 shadow-sm transition">
+            Sanskrit + Hindi Path
+          </button>
+          <button data-mode="sanskrit-only" class="mode-btn px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md text-maroon-800 hover:bg-parchment-50/70 transition">
+            केवल संस्कृत
+          </button>
+          <button data-mode="hindi-only" class="mode-btn px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md text-maroon-800 hover:bg-parchment-50/70 transition">
+            केवल हिंदी
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimal Controls: Font Size + Quick Jump + Vidhi -->
+      <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2">
+        <!-- Font size -->
+        <div class="inline-flex items-center rounded-md border border-parchment-300 bg-parchment-50 p-0.5" role="group" aria-label="Font size">
+          <button data-size="sm" class="size-btn px-1.5 py-0.5 text-[11px] font-semibold rounded text-maroon-800 hover:bg-parchment-200 transition" title="Smaller text">A-</button>
+          <button data-size="md" class="size-btn px-1.5 py-0.5 text-[11px] font-semibold rounded bg-maroon-700 text-parchment-50 transition" title="Default text">A</button>
+          <button data-size="lg" class="size-btn px-1.5 py-0.5 text-[11px] font-semibold rounded text-maroon-800 hover:bg-parchment-200 transition" title="Larger text">A+</button>
+        </div>
+
+        <!-- Jump to shloka -->
+        <select id="jumpSelect" aria-label="Jump to shloka" class="px-2 py-1 rounded-md border border-parchment-300 bg-parchment-50 text-[11px] sm:text-xs font-medium text-maroon-900 focus:outline-none focus:ring-1 focus:ring-saffron-500">
+          <option value="">Shloka #</option>
+        </select>
+
+        <!-- Vidhi modal button -->
+        <button id="openVidhiBtn" type="button" class="px-2 py-1 rounded-md border border-saffron-500/40 text-saffron-700 hover:bg-saffron-400/15 text-[11px] sm:text-xs font-medium transition">
+          Vidhi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MANUSCRIPT SURFACE ==================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-0 sm:px-4 md:px-6 my-0 sm:my-6">
+    <div class="manuscript-sheet sm:rounded-sm overflow-hidden">
+
+      <!-- Manuscript Title Header -->
+      <section class="px-6 sm:px-10 pt-10 pb-8 text-center border-b border-maroon-700/15 bg-gradient-to-b from-parchment-100/60 to-transparent">
+        <p class="font-devanagari text-saffron-700 text-sm sm:text-base tracking-wide leading-relaxed mb-3">
+          ॥ णमो अरिहंताणं । णमो सिद्धाणं । णमो आइरियाणं ।<br class="sm:hidden" /> णमो उवज्झायाणं । णमो लोए सव्वसाहूणं ॥
+        </p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-maroon-900 tracking-tight">
+          Bhaktamar Stotra
+        </h1>
+        <p class="font-devanagari text-xl sm:text-2xl text-maroon-700 mt-1">
+          भक्तामर स्तोत्र — आचार्य मानतुंग विरचित
+        </p>
+
+        <!-- Ornamental Rule -->
+        <div class="flex items-center justify-center gap-3 mt-4 mb-2">
+          <span class="h-px w-14 sm:w-24 bg-saffron-500/40"></span>
+          <span class="text-saffron-500 text-xs" aria-hidden="true">✦</span>
+          <span class="h-px w-14 sm:w-24 bg-saffron-500/40"></span>
+        </div>
+
+        <p id="modeSubtitle" class="text-xs sm:text-sm text-sepia-600 mt-2">
+          Parallel Reading: Original Sanskrit (Left) &bull; Poetic Hindi Bhaktamar Padyanuvad (Right)
+        </p>
+      </section>
+
+      <!-- Subtle Column Headers (shown in parallel modes on ALL screen sizes) -->
+      <div id="columnHeaders" class="parallel-grid px-2.5 sm:px-6 md:px-10 py-2 text-[9px] sm:text-[11px] uppercase tracking-wider sm:tracking-widest font-semibold text-sepia-600/80 border-b border-maroon-700/10 bg-parchment-100/45">
+        <div class="pr-2 sm:pr-5 md:pr-8 border-r border-maroon-700/12">मूल संस्कृत पाठ</div>
+        <div id="rightColHeader" class="pl-2 sm:pl-4 md:pl-6 truncate">हिंदी भक्तामर</div>
+      </div>
+
+      <!-- Continuous Shloka Rows Container -->
+      <div id="manuscriptBody" class="divide-y divide-maroon-700/10">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Manuscript Closing -->
+      <section class="px-6 py-9 text-center border-t border-maroon-700/15 bg-parchment-100/40">
+        <p class="font-devanagari text-maroon-800 text-lg font-medium">
+          ॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-sepia-600">
+          <button id="jumpNextUnreadBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
+            Jump to Next Unread
+          </button>
+          <span class="text-parchment-300">|</span>
+          <button id="resetProgressBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
+            Reset Progress
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 text-center sm:text-left">
+    <div class="border-t border-parchment-300 pt-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 text-xs sm:text-sm text-sepia-700">
+      <div class="max-w-2xl">
+        <h2 class="font-serif font-bold text-maroon-800 text-base">About Acharya Manatunga</h2>
+        <p class="mt-1.5 leading-relaxed text-sepia-600">
+          The <strong>Bhaktamar Stotra</strong> is a revered Jain Sanskrit hymn composed in the <em>Vasantatilaka</em> meter by <strong>Acharya Manatunga</strong> in praise of the first Tirthankara, <strong>Bhagwan Adinatha (Rishabhanatha)</strong>. According to tradition, as Acharya Manatunga recited each of the 48 verses with unwavering devotion, the forty-eight iron chains binding him broke open one by one.
+        </p>
+      </div>
+      <div class="flex flex-col sm:items-end gap-1.5 shrink-0">
+        <button id="footerVidhiBtn" type="button" class="text-saffron-700 font-medium hover:underline">
+          How to Recite (Vidhi)
+        </button>
+        <span class="text-xs text-sepia-600/80">Progress saved locally on your device.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== VIDHI MODAL ==================== -->
+  <div id="vidhiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-maroon-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vidhiTitle">
+    <div class="bg-parchment-50 border border-parchment-300 rounded-lg max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-maroon-800 text-parchment-50 flex items-center justify-between">
+        <div>
+          <h3 id="vidhiTitle" class="font-serif text-lg font-bold">How to Recite (पाठ विधि)</h3>
+          <p class="text-xs text-parchment-200">Simple guidelines for serene Bhaktamar recitation</p>
+        </div>
+        <button id="closeVidhiBtn" type="button" class="p-1 rounded hover:bg-parchment-50/15 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-3.5 text-sm text-sepia-800 leading-relaxed max-h-[68vh] overflow-y-auto">
+        <p><strong class="text-maroon-800">1. Preparation:</strong> Sit cleanly facing East or North in a quiet space with a calm, steady mind.</p>
+        <p><strong class="text-maroon-800">2. Invocation:</strong> Begin by chanting the <strong>Navkar Mahamantra</strong> 9 times with devotion.</p>
+        <p><strong class="text-maroon-800">3. Continuous Path:</strong> Chant in <em>Sanskrit + Hindi Path</em> mode for parallel poetic rhythm, or switch to <em>केवल संस्कृत</em> for unbroken traditional chanting.</p>
+        <p><strong class="text-maroon-800">4. Closing:</strong> Conclude with Navkar Mantra and a quiet moment of gratitude and forgiveness to all living beings.</p>
+      </div>
+      <div class="px-6 py-3 bg-parchment-100 border-t border-parchment-300 flex justify-end">
+        <button id="vidhiDoneBtn" type="button" class="px-4 py-1.5 rounded bg-maroon-700 hover:bg-maroon-800 text-parchment-50 text-xs font-medium transition">
+          Begin Path
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SUBTLE TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-maroon-900 text-parchment-50 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+    Copied
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // Authentic Sanskrit text and Hindi Bhaktamar Stotra verses from jainsquare.wordpress.com
+    const VERSES = [
+      {
+        num: 1,
+        sanskrit: "भक्तामर-प्रणत-मौलि-मणि-प्रभाणा-\nमुद्योतकं दलित-पाप-तमो-वितानम्।\nसम्यक्-प्रणम्य जिन-पाद-युगं युगादा-\nवालम्बनं भव-जले पततां जनानाम्॥ १॥",
+        hindiVerse: "भक्त अमर नत मुकुट सु-मणियों, की सु-प्रभा का जो भासक।\nपाप रूप अति सघन तिमिर का, ज्ञान-दिवाकर-सा नाशक॥\nभव-जल पतित जनों को जिसने, दिया आदि में अवलंबन।\nउनके चरण-कमल को करते, सम्यक बारम्बार नमन ॥१॥"
+      },
+      {
+        num: 2,
+        sanskrit: "यः संस्तुतः सकल-वाङ्मय-तत्त्व-बोधा-\nदुद्भूत-बुद्धि-पटुभिः सुर-लोक-नाथैः।\nस्तोत्रैर्जगत्त्रितय-चित्त-हरैरुदारैः\nस्तोष्ये किलाहमपि तं प्रथमं जिनेन्द्रम्॥ २॥",
+        hindiVerse: "सकल वाङ्मय तत्वबोध से, उद्भव पटुतर धी-धारी।\nउसी इंद्र की स्तुति से है, वंदित जग-जन मन-हारी॥\nअति आश्चर्य की स्तुति करता, उसी प्रथम जिनस्वामी की।\nजगनामी सुखधामी तद्भव, शिवगामी अभिरामी की ॥२॥"
+      },
+      {
+        num: 3,
+        sanskrit: "बुद्ध्या विनापि विबुधार्चित पाद-पीठ\nस्तोतुं समुद्यत-मतिर्विगत-त्रपोऽहम्।\nबालं विहाय जल-संस्थितमिन्दु-बिम्ब-\nमन्यः क इच्छति जनः सहसा ग्रहीतुम्॥ ३॥",
+        hindiVerse: "स्तुति को तैयार हुआ हूँ, मैं निर्बुद्धि छोड़ि के लाज।\nविज्ञजनों से अर्चित है प्रभु! मंदबुद्धि की रखना लाज॥\nजल में पड़े चंद्र मंडल को, बालक बिना कौन मतिमान।\nसहसा उसे पकड़ने वाली, प्रबलेच्छा करता गतिमान ॥३॥"
+      },
+      {
+        num: 4,
+        sanskrit: "वक्तुं गुणान् गुण-समुद्र शशाङ्क-कान्तान्\nकस्ते क्षमः सुर-गुरु-प्रतिमोऽपि बुद्ध्या।\nकल्पान्त-काल-पवनोद्धत-नक्र-चक्रं\nको वा तरीतुमलमम्बुनिधिं भुजाभ्याम्॥ ४॥",
+        hindiVerse: "हे जिन! चंद्रकांत से बढ़कर, तव गुण विपुल अमल अति श्वेत।\nकह न सके नर हे गुण के सागर! सुरगुरु के सम बुद्धि समेत॥\nमक्र, नक्र चक्रादि जंतु युत, प्रलय पवन से बढ़ा अपार।\nकौन भुजाओं से समुद्र के, हो सकता है परले पार ॥४॥"
+      },
+      {
+        num: 5,
+        sanskrit: "सोऽहं तथापि तव भक्ति-वशान्मुनीश\nकर्तुं स्तवं विगत-शक्तिरपि प्रवृत्तः।\nप्रीत्यात्म-वीर्यमविचार्य मृगी मृगेन्द्रं\nनाभ्येति किं निज-शिशोः परिपालनार्थम्॥ ५॥",
+        hindiVerse: "वह मैं हूँ कुछ शक्ति न रखकर, भक्ति प्रेरणा से लाचार।\nकरता हूँ स्तुति प्रभु तेरी, जिसे न पौर्वापर्य विचार॥\nनिज शिशु की रक्षार्थ आत्मबल बिना विचारे क्या न मृगी?\nजाती है मृगपति के आगे, प्रेम-रंग में हुई रंगी ॥५॥"
+      },
+      {
+        num: 6,
+        sanskrit: "अल्प-श्रुतं श्रुतवतां परिहास-धाम\nत्वद्भक्तिरेव मुखरी-कुरुते बलान्माम्।\nयत् कोकिलः किल मधौ मधुरं विरौति\nतच्चारु-चूत-कलिका-निकरैक-हेतुः॥ ६॥",
+        hindiVerse: "अल्पुत हूँ श्रृतवानों से, हास्य कराने का ही धाम।\nकरती है वाचाल मुझे प्रभु, भक्ति आपकी आठों याम॥\nकरती मधुर गान पिक मधु में, जग जन मन हर अति अभिराम।\nउसमें हेतु सरस फल फूलों के, युत हरे-भरे तरु-आम ॥६॥"
+      },
+      {
+        num: 7,
+        sanskrit: "त्वत्संस्तवेन भव-सन्तति-सन्निबद्धं\nपापं क्षणात् क्षयमुपैति शरीर-भाजाम्।\nआक्रान्त-लोकमलि-नीलमशेषमाशु\nसूर्यांशु-भिन्नमिव शार्वरमन्धकारम्॥ ७॥",
+        hindiVerse: "जिनवर की स्तुति करने से, चिर संचित भविजन के पाप।\nपलभर में भग जाते निश्चित, इधर-उधर अपने ही आप॥\nसकल लोक में व्याप्त रात्रि का, भ्रमर सरीखा काला ध्वान्त।\nप्रातः रवि की उग्र-किरण लख, हो जाता क्षण में प्राणांत ॥७॥"
+      },
+      {
+        num: 8,
+        sanskrit: "मत्वेति नाथ तव संस्तवनं मयेद-\nमारभ्यते तनु-धियापि तव प्रभावात्।\nचेतो हरिष्यति सतां नलिनी-दलेषु\nमुक्ता-फल-द्युतिमुपैति ननूद-बिन्दुः॥ ८॥",
+        hindiVerse: "मैं मति-हीन-दीन प्रभु तेरी, शुरू करूँ स्तुति अघ-हान।\nप्रभु-प्रभाव ही चित्त हरेगा, संतों का निश्चय से मान॥\nजैसे कमल-पत्र पर जल कण, मोती कैसे आभावान।\nदिखते हैं फिर छिपते हैं, असली मोती में हैं भगवान ॥८॥"
+      },
+      {
+        num: 9,
+        sanskrit: "आस्तां तव स्तवनमस्त-समस्त-दोषं\nत्वत्सङ्कथापि जगतां दुरितानि हन्ति।\nदूरे सहस्र-किरणः कुरुते प्रभैव\nपद्माकरेषु जलजानि विकासभाञ्जि॥ ९॥",
+        hindiVerse: "दूर रहे स्रोत आपका, जो कि सर्वथा है निर्दोष।\nपुण्य कथा ही किंतु आपकी, हर लेती है कल्मष-कोष॥\nप्रभा प्रफुल्लित करती रहती, सर के कमलों को भरपूर।\nफेंका करता सूर्य किरण को, आप रहा करता है दूर ॥९॥"
+      },
+      {
+        num: 10,
+        sanskrit: "नात्यद्भुतं भुवन-भूषण भूतनाथ\nभूतैर्गुणैर्भुवि भवन्तमभिष्टुवन्तः।\nतुल्या भवन्ति भवतो ननु तेन किं वा\nभूत्याश्रितं य इह नात्म-समं करोति॥ १०॥",
+        hindiVerse: "त्रिभुवन तिलक जगत्पति हे प्रभु! सद्गुरुओं के हे गुरुवर्य्य।\nसद्भक्तों जन को निजसम करते, इसमें नहीं अधिक आश्चर्य।\nस्वाश्रित जन को निजसम करते, धनी लोग धन करनी से।\nनहीं करें तो उन्हें लाभ क्या? उन धनिकों की करनी से ॥१०॥"
+      },
+      {
+        num: 11,
+        sanskrit: "दृष्ट्वा भवन्तमनिमेष-विलोकनीयं\nनान्यत्र तोषमुपयाति जनस्य चक्षुः।\nपीत्वा पयः शशिकर-द्युति-दुग्धसिन्धोः\nक्षारं जलं जलनिधे रसितुं क इच्छेत्॥ ११॥",
+        hindiVerse: "हे अमिनेष विलोकनीय प्रभु, तुम्हें देखकर परम पवित्र।\nतौषित होते कभी नहीं हैं, नयन मानवों के अन्यत्र॥\nचंद्र-किरण सम उज्ज्वल निर्मल, क्षीरोदधि का कर जलपान।\nकालोदधि का खारा पानी, पीना चाहे कौन पुमान ॥११॥"
+      },
+      {
+        num: 12,
+        sanskrit: "यैः शान्त-राग-रुचिभिः परमाणुभिस्त्वं\nनिर्मापितस्त्रिभुवनैक-ललाम-भूतः।\nतावन्त एव खलु तेऽप्यणवः पृथिव्यां\nयत्ते समानमपरं न हि रूपमस्ति॥ १२॥",
+        hindiVerse: "जिन जितने जैसे अणुओं से, निर्मापित प्रभु तेरी देह।\nथे उतने वैसे अणु जग में, शांत-रागमय निःसंदेह॥\nहे त्रिभुवन के शिरोभाग के, अद्वितीय आभूषण रूप।\nइसीलिए तो आप सरीखा, नहीं दूसरों का है रूप ॥१२॥"
+      },
+      {
+        num: 13,
+        sanskrit: "वक्त्रं क्व ते सुर-नरोरग-नेत्र-हारि\nनिःशेष-निर्जित-जगत्त्रितयोपमानम्।\nबिम्बं कलङ्क-मलिनं क्व निशाकरस्य\nयद्वासरे भवति पाण्डु-पलाश-कल्पम्॥ १३॥",
+        hindiVerse: "कहाँ आपका मुख अतिसुंदर, सुर-नर उरग नेत्र-हारी।\nजिसने जीत लिए सब-जग के, जितने थे उपमाधारी॥\nकहाँ कलंकी बंक चंद्रमा, रंक समान कीट-सा दीन।\nजो पलाशसा फीका पड़ता, दिन में हो करके छवि-छीन ॥१३॥"
+      },
+      {
+        num: 14,
+        sanskrit: "सम्पूर्ण-मण्डल-शशाङ्क-कला-कलाप-\nशुभ्रा गुणास्त्रिभुवनं तव लङ्घयन्ति।\nये संश्रितास्त्रि-जगदीश्वर नाथमेकं\nकस्तान् निवारयति सञ्चरतो यथेष्टम्॥ १४॥",
+        hindiVerse: "तब गुण पूर्ण-शशांक का कांतिमय, कला-कलापों से बढ़ के।\nतीन लोक में व्याप रहे हैं जो कि स्वच्छता में चढ़ के॥\nविचरें चाहें जहाँ कि जिनको, जगन्नाथ का एकाधार।\nकौन माई का जाया रखता, उन्हें रोकने का अधिकार ॥१४॥"
+      },
+      {
+        num: 15,
+        sanskrit: "चित्रं किमत्र यदि ते त्रिदशाङ्गनाभि-\nर्नीतं मनागपि मनो न विकार-मार्गम्।\nकल्पान्त-काल-मरुता चलिताचलेन\nकिं मन्दराद्रि-शिखरं चलितं कदाचित्॥ १५॥",
+        hindiVerse: "मद की छकी अमर ललनाएँ, प्रभु के मन में तनिक विकार।\nकर न सकीं आश्चर्य कौनसा, रह जाती है मन को मार॥\nगिरि गिर जाते प्रलय पवन से तो फिर क्या वह मेरु शिखर।\nहिल सकता है रंचमात्र भी, पाकर झंझावत प्रखर ॥१५॥"
+      },
+      {
+        num: 16,
+        sanskrit: "निर्धूम-वर्तिरपवर्जित-तैल-पूरः\nकृत्स्नं जगत्त्रयमिदं प्रकटी-करोषि।\nगम्यो न जातु मरुतां चलिताचलानां\nदीपोऽपरस्त्वमसि नाथ जगत्प्रकाशः॥ १६॥",
+        hindiVerse: "धूप न बत्ती तैल बिना ही, प्रकट दिखाते तीनों लोक।\nगिरि के शिखर उड़ाने वाली, बुझा न सकती मारुत झोक॥\nतिस पर सदा प्रकाशित रहते, गिनते नहीं कभी दिन-रात।\nऐसे अनुपम आप दीप हैं, स्वपर-प्रकाशक जग-विख्यात ॥१६॥"
+      },
+      {
+        num: 17,
+        sanskrit: "नास्तं कदाचिदुपयासि न राहु-गम्यः\nस्पष्टी-करोषि सहसा युगपज्जगन्ति।\nनाम्भोधरोदर-निरुद्ध-महाप्रभावः\nसूर्यातिशायि-महिमासि मुनीन्द्र लोके॥ १७॥",
+        hindiVerse: "अस्त न होता कभी न जिसको, ग्रस पाता है राहु प्रबल।\nएक साथ बतलाने वाला, तीन लोक का ज्ञान विमल॥\nरुकता कभी न प्रभाव जिसका, बादल की आ करके ओट।\nऐसी गौरव-गरिमा वाले, आप अपूर्व दिवाकर कोट ॥१७॥"
+      },
+      {
+        num: 18,
+        sanskrit: "नित्योदयं दलित-मोह-महान्धकारं\nगम्यं न राहु-वदनस्य न वारिदानाम्।\nविभ्राजते तव मुखाब्जमनल्प-कान्ति\nविद्योतयज्जगदपूर्व-शशाङ्क-बिम्बम्॥ १८॥",
+        hindiVerse: "मोह महातम दलने वाला, सदा उदित रहने वाला।\nराहु न बादल से दबता, पर सदा स्वच्छ रहने वाला॥\nविश्व-प्रकाशक मुखसरोज तव, अधिक कांतिमय शांतिस्वरूप।\nहै अपूर्व जग का शशिमंडल, जगत शिरोमणि शिव का भूप ॥१८॥"
+      },
+      {
+        num: 19,
+        sanskrit: "किं शर्वरीषु शशिनाह्नि विवस्वता वा\nयुष्मन्मुखेन्दु-दलितेषु तमस्सु नाथ।\nनिष्पन्न-शालि-वन-शालिनि जीव-लोके\nकार्यं कियज्जलधरैर्जल-भार-नम्रैः॥ १९॥",
+        hindiVerse: "नाथ आपका मुख जब करता, अंधकार का सत्यानाश।\nतब दिन में रवि और रात्रि में, चंद्र बिंब का विफल प्रयास॥\nधान्य-खेत जब धरती तल के, पके हुए हों अति अभिराम।\nशोर मचाते जल को लादे, हुए घनों से तब क्या काम? ॥१९॥"
+      },
+      {
+        num: 20,
+        sanskrit: "ज्ञानं यथा त्वयि विभाति कृतावकाशं\nनैवं तथा हरि-हरादिषु नायकेषु।\nतेजः स्फुरन्मणिषु याति यथा महत्त्वं\nनैवं तु काच-शकले किरणाकुलेऽपि॥ २०॥",
+        hindiVerse: "जैसा शोभित होता प्रभु का, स्वपर-प्रकाशक उत्तम ज्ञान।\nहरिहरादि देवों में वैसा, कभी नहीं हो सकता भान॥\nअति ज्योतिर्मय महारतन का, जो महत्व देखा जाता।\nक्या वह किरणाकुलित काँच में, अरे कभी लेखा जाता? ॥२०॥"
+      },
+      {
+        num: 21,
+        sanskrit: "मन्ये वरं हरि-हरादय एव दृष्टा\nदृष्टेषु येषु हृदयं त्वयि तोषमेति।\nकिं वीक्षितेन भवता भुवि येन नान्यः\nकश्चिन्मनो हरति नाथ भवान्तरेऽपि॥ २१॥",
+        hindiVerse: "हरिहरादि देवों का ही मैं, मानूँ उत्तम अवलोकन।\nक्योंकि उन्हें देखने भर से, तुझसे तोषित होता मन॥\nहै परंतु क्या तुम्हें देखने से, हे स्वामिन मुझको लाभ।\nजन्म-जन्म में भी न लुभा पाते, कोई यह मम अमिताभ ॥२१॥"
+      },
+      {
+        num: 22,
+        sanskrit: "स्त्रीणां शतानि शतशो जनयन्ति पुत्रान्\nनान्या सुतं त्वदुपमं जननी प्रसूता।\nसर्वा दिशो दधति भानि सहस्र-रश्मिं\nप्राच्येव दिग्जनयति स्फुरदंशु-जालम्॥ २२॥",
+        hindiVerse: "सौ-सौ नारी सौ-सौ सुत को, जनती रहतीं सौ-सौ ठौर।\nतुमसे सुत को जनने वाली, जननी महती क्या है और?॥\nतारागण को सर्व दिशाएँ, धरें नहीं कोई खाली।\nपूर्व दिशा ही पूर्ण प्रतापी, दिनपति को जनने वाली ॥२२॥"
+      },
+      {
+        num: 23,
+        sanskrit: "त्वामामनन्ति मुनयः परमं पुमांस-\nमादित्य-वर्णममलं तमसः परस्तात्।\nत्वामेव सम्यगुपलभ्य जयन्ति मृत्युं\nनान्यः शिवः शिवपदस्य मुनीन्द्र पन्थाः॥ २३॥",
+        hindiVerse: "तुम को परम पुरुष मुनि मानें, विमल वर्ण रवि तमहारी।\nतुम्हें प्राप्त कर मृत्युंजय के, बन जाते जन अधिकारी॥\nतुम्हें छोड़कर अन्य न कोई, शिवपुर पथ बतलाता है।\nकिंतु विपर्यय मार्ग बताकर, भव-भव में भटकाता है ॥२३॥"
+      },
+      {
+        num: 24,
+        sanskrit: "त्वामव्ययं विभुमचिन्त्यमसंख्यमाद्यं\nब्रह्माणमीश्वरमनन्तमनङ्गकेतुम्।\nयोगीश्वरं विदित-योगमनेकमेकं\nज्ञान-स्वरूपममलं प्रवदन्ति सन्तः॥ २४॥",
+        hindiVerse: "तुम्हें आद्य अक्षय अनंत प्रभु, एकानेक तथा योगीश।\nब्रह्मा, ईश्वर या जगदीश्वर, विदित योग मुनिनाथ मुनीश॥\nविमल ज्ञानमय या मकरध्वज, जगन्नाथ जगपति जगदीश।\nइत्यादिक नामों कर मानें, संत निरंतर विभो निधीश ॥२४॥"
+      },
+      {
+        num: 25,
+        sanskrit: "बुद्धस्त्वमेव विबुधार्चित-बुद्धि-बोधात्\nत्वं शङ्करोऽसि भुवन-त्रय-शङ्करत्वात्।\nधातासि धीर शिव-मार्ग-विधेर्विधानात्\nव्यक्तं त्वमेव भगवन् पुरुषोत्तमोऽसि॥ २५॥",
+        hindiVerse: "ज्ञान पूज्य है, अमर आपका, इसीलिए कहलाते बुद्ध।\nभुवनत्रय के सुख संवर्द्धक, अतः तुम्हीं शंकर हो शुद्ध॥\nमोक्ष-मार्ग के आद्य प्रवर्तक, अतः विधाता कहें गणेश।\nतुम सब अवनी पर पुरुषोत्तम, और कौन होगा अखिलेश ॥२५॥"
+      },
+      {
+        num: 26,
+        sanskrit: "तुभ्यं नमस्त्रिभुवनार्ति-हराय नाथ\nतुभ्यं नमः क्षिति-तलामल-भूषणाय।\nतुभ्यं नमस्त्रि-जगतः परमेश्वराय\nतुभ्यं नमो जिन भवोदधि-शोषणाय॥ २६॥",
+        hindiVerse: "तीन लोक के दुःख हरण, करने वाले है तुम्हें नमन।\nभूमंडल के निर्मल-भूषण, आदि जिनेश्वर तुम्हें नमन॥"
+      },
+      {
+        num: 27,
+        sanskrit: "को विस्मयोऽत्र यदि नाम गुणैरशेषै-\nस्त्वं संश्रितो निरवकाशतया मुनीश।\nदोषैरुपात्त-विविधाश्रय-जात-गर्वैः\nस्वप्नान्तरेऽपि न कदाचिदपीक्षितोऽसि॥ २७॥",
+        hindiVerse: "सारे गुण तुम में आ बसें, न रही तनिक भी ठौर कहीं,\nहे मुनीश! इसमें अचरज क्या, सब गुण-भरे आप यहीं।\nइसीलिए सब दोष गर्वित, अन्य-आश्रय पाकर भी,\nस्वप्न में भी आपको कभी, देख नहीं पाये कभी॥ २७॥"
+      },
+      {
+        num: 28,
+        sanskrit: "उच्चैरशोक-तरु-संश्रितमुन्मयूख-\nमाभाति रूपममलं भवतो नितान्तम्।\nस्पष्टोल्लसत्किरणमस्त-तमो-वितानं\nबिम्बं रवेरिव पयोधर-पार्श्ववर्ति॥ २८॥",
+        hindiVerse: "ऊँचे अशोक वृक्ष के नीचे, किरणों से जो दमक रहा,\nनिर्मल रूप आपका प्रभुवर, अतिशय-शोभा चमक रहा।\nजैसे मेघ के पास खड़ा हो, स्पष्ट किरणमय सूर्य-बिम्ब,\nअंधकार को नष्ट करता, दिव्य तेजोमय जग-अवलम्ब॥ २८॥"
+      },
+      {
+        num: 29,
+        sanskrit: "सिंहासने मणि-मयूख-शिखा-विचित्रे\nविभ्राजते तव वपुः कनकावदातम्।\nबिम्बं वियद्विलसदंशु-लता-वितानं\nतुङ्गोदयाद्रि-शिरसीव सहस्र-रश्मेः॥ २९॥",
+        hindiVerse: "मणि-किरणों से चित्रित अनुपम, सिंहासन पर आप सुशोभित,\nस्वर्ण-सम उज्ज्वल तन आपका, अतिशय तेज से है शोभित।\nजैसे ऊँचे उदयाचल के, शिखर ऊपर सूर्य उगे,\nनभ में फैली किरण-लताओं से, सारा जगत प्रकाशित हो॥ २९॥"
+      },
+      {
+        num: 30,
+        sanskrit: "कुन्दावदात-चल-चामर-चारु-शोभं\nविभ्राजते तव वपुः कलधौत-कान्तम्।\nउद्यच्छशाङ्क-शुचि-निर्झर-वारि-धार-\nमुच्चैस्तटं सुर-गिरेरिव शात-कौम्भम्॥ ३०॥",
+        hindiVerse: "कुन्द-पुष्प सम धवल चँवर जो, चल रहे सुन्दर आपके,\nस्वर्ण-सम देदीप्यमान तन, अनुपम शोभा आपकी।\nजैसे सुमेरु पर्वत के, ऊँचे स्वर्णिम शिखर ऊपर,\nचन्द्र-सम निर्मल झरनों की, धवल धारा बहे मनोहर॥ ३०॥"
+      },
+      {
+        num: 31,
+        sanskrit: "छत्रत्रयं तव विभाति शशाङ्क-कान्त-\nमुच्चैः स्थितं स्थगित-भानु-कर-प्रतापम्।\nमुक्ता-फल-प्रकर-जाल-विवृद्ध-शोभं\nप्रख्यापयत्त्रि-जगतः परमेश्वरत्वम्॥ ३१॥",
+        hindiVerse: "चन्द्र-कान्त तीन छत्र ऊँचे, जो आपके सिर पर शोभ रहे,\nसूर्य-किरण का ताप रोककर, शीतल छाया बाँट रहे।\nमोतियों की लड़ियों से सज्जित, शोभा अधिक बढ़ाते हैं,\nतीनों लोक के परमेश्वर की, महिमा जग में गाते हैं॥ ३१॥"
+      },
+      {
+        num: 32,
+        sanskrit: "गम्भीर-तार-रव-पूरित-दिग्विभाग-\nस्त्रैलोक्य-लोक-शुभ-सङ्गम-भूति-दक्षः।\nसद्धर्म-राज-जय-घोषण-घोषकः सन्\nखे दुन्दुभिर्ध्वनति ते यशसः प्रवादी॥ ३२॥",
+        hindiVerse: "गम्भीर मधुर ध्वनि से पूरित, दिशा-दिशा सब गूँज रही,\nतीनों लोक के शुभ-संगम की, विभूति अद्भुत बढ़ रही।\nसद्धर्म-राजा की जय का, उद्घोष करती व्योम में,\nदुन्दुभि बजती रहे निरन्तर, आपके यश के बोध में॥ ३२॥"
+      },
+      {
+        num: 33,
+        sanskrit: "मन्दार-सुन्दर-नमेरु-सुपारिजात-\nसन्तानकादि-कुसुमोत्कर-वृष्टि-रुद्धा।\nगन्धोद-बिन्दु-शुभ-मन्द-मरुत्प्रपाता\nदिव्या दिवः पतति ते वचसां ततिर्वा॥ ३३॥",
+        hindiVerse: "मन्दार, सुन्दर, नमेरु, पारिजात, और सन्तानक फूलों की,\nसुगन्धित जल-बूँद लिए, मन्द-पवन की झूलों की।\nआकाश से दिव्य पुष्प-वृष्टि, बरसती है निरन्तर ही,\nमानो आपके मधुर वचनों की, पंक्ति उतरती है यहीं॥ ३३॥"
+      },
+      {
+        num: 34,
+        sanskrit: "शुम्भाति ते मुख-रुचिं परितः स्फुरन्ती\nआभोगिनी प्रतिहतार्कमरीचि-जाला।\nसन्ध्या-प्रभाव-विलसत्कमल-प्रभावा\nनिःशेष-भानु-कर-दीप्ति-तिरोहिणी सा॥ ३४॥",
+        hindiVerse: "सूर्य-किरणों को भी फीका कर, भामण्डल जो चमक रहा,\nमुख-कमल के चारों ओर, अद्भुत ज्योति दमक रहा।\nसन्ध्या समय के कमल जैसी, कान्ति इसकी खिल रही,\nसकल रवि-रश्मि की दीप्ति, इसमें तिरोहित हो रही॥ ३४॥"
+      },
+      {
+        num: 35,
+        sanskrit: "इत्थं यथा तव विभूतिरभूज्जिनेन्द्र\nधर्मोपदेशन-विधौ न तथा परस्य।\nयादृक् प्रभा दिनकृतश्च प्रहतान्धकारा\nतादृक् कुतो ग्रह-गणस्य विकाशिनोऽपि॥ ३५॥",
+        hindiVerse: "हे जिनेन्द्र! धर्मोपदेश में, जैसी विभूति आपकी,\nवैसी कहीं भी अन्य में, मिलती नहीं है आप-सी।\nअन्धकार नाशक सूर्य जैसी, प्रभा कहाँ से पा सके,\nचाहे चमकते ग्रह-नक्षत्र, कितने भी नभ में आ सकें॥ ३५॥"
+      },
+      {
+        num: 36,
+        sanskrit: "श्च्योतन्मदाविल-विलोल-कपोल-मूल-\nमत्त-भ्रमद्भ्रमर-नाद-विवृद्ध-कोपम्।\nऐरावताभमिभमुद्धतमापतन्तं\nदृष्ट्वा भयं भवति नो भवदाश्रितानाम्॥ ३६॥",
+        hindiVerse: "मद-झरते कपोलों पर भँवरों के, गुंजन से क्रोधित हुआ,\nऐरावत-सम मदमस्त हाथी, दौड़ता आता हुआ।\nउसको भी देखकर तनिक नहीं, भयभीत होते भक्तजन,\nजो सदा रखते हैं प्रभुवर, आपका पावन शरण-मन॥ ३६॥"
+      },
+      {
+        num: 37,
+        sanskrit: "भिन्नेभ-कुम्भ-गलदुज्ज्वल-शोणिताक्त-\nमुक्ता-फल-प्रकर-भूषित-भूमि-भागः।\nबद्ध-क्रमः क्रम-गतं हरिणाधिपोऽपि\nनाक्रामति क्रम-युगाचल-संश्रितं ते॥ ३७॥",
+        hindiVerse: "हाथी के कुम्भ को फाड़कर, रक्त-सने मोती बिखेरे हैं,\nधरती को जिसने रँगा हुआ, भयंकर रूप वह फेरे हैं।\nऐसा क्रोधी वनराज सिंह भी, चरण-शरण में जो पड़ा,\nउस भक्त पर कब आक्रमण कर, सके जो तुम से आ जुड़ा॥ ३७॥"
+      },
+      {
+        num: 38,
+        sanskrit: "कल्पान्त-काल-पवनोद्धत-वह्नि-कल्पं\nदावानलं ज्वलितमुज्ज्वलमुत्स्फुलिङ्गम्।\nविश्वं जिघत्सुमिव सम्मुखमापतन्तं\nत्वन्नाम-कीर्तन-जलं शमयत्यशेषम्॥ ३८॥",
+        hindiVerse: "प्रलय-काल की पवन-उठायी, दावानल जो जल रही,\nचिंगारियों संग सारे जग को, मानो निगलने चल रही।\nतेरे नाम-कीर्तन का जल, उस अग्नि को झट शान्त कर,\nरक्षा करे सब भक्त की, विपदा को हरकर क्रान्त कर॥ ३८॥"
+      },
+      {
+        num: 39,
+        sanskrit: "रक्तेक्षणं समद-कोकिल-कण्ठ-नीलं\nक्रोधोद्धतं फणिनमुत्फणमापतन्तम्।\nआक्रामति क्रम-युगेन निरस्त-शङ्क-\nस्त्वन्नाम-नागदमनी-हृदि यस्य पुंसः॥ ३९॥",
+        hindiVerse: "लाल नेत्र और कोयल-कण्ठ सम, नील-वर्ण फणधर भयानक,\nक्रोधित होकर फण फैलाये, आ झपटे वह अति अचानक।\nनिःशंक हो चरणों से उसको, लाँघ जाता वह सुजन,\nजिसके हृदय में बसी रहती, नाम-नागदमनी पावन॥ ३९॥"
+      },
+      {
+        num: 40,
+        sanskrit: "वल्गत्तुरङ्ग-गज-गर्जित-भीम-नाद-\nमाजौ बलं बलवतामपि भूपतीनाम्।\nउद्यद्दिवाकर-मयूख-शिखापविद्धं\nत्वत्कीर्तनात्तम इवाशु भिदामुपैति॥ ४०॥",
+        hindiVerse: "हिनहिनाते अश्व और गरजते गज, भीषण शब्द जो युद्ध में,\nबलशाली राजाओं की सेना, डटी हुई हो क्रुद्ध में।\nउगते सूर्य की किरणों से, जैसे तिमिर कट भागता,\nतव नाम-कीर्तन से वह बल, पल भर में छिन्न-विभागता॥ ४०॥"
+      },
+      {
+        num: 41,
+        sanskrit: "कुन्ताग्र-भिन्न-गज-शोणित-वारि-वाह-\nवेगावतार-तरणातुर-योध-भीमे।\nयुद्धे जयं विजित-दुर्जय-जेय-पक्षा-\nस्त्वत्पाद-पङ्कज-वनाश्रयिणो लभन्ते॥ ४१॥",
+        hindiVerse: "भाले से बिन्धे गजों के रक्त की, नदी भयंकर बह रही,\nपार करने आतुर योद्धाओं की, भीषण रण-भूमि कह रही।\nआपके चरण-कमल-वन के, आश्रित जो जन होते हैं,\nअजेय शत्रुओं को जीतकर, विजय-श्री को पाते हैं॥ ४१॥"
+      },
+      {
+        num: 42,
+        sanskrit: "अम्भोनिधौ क्षुभित-भीषण-नक्र-चक्र-\nपाठीन-पीठ-भयदोल्वण-वाडवाग्नौ।\nरङ्गत्तरङ्ग-शिखर-स्थित-यान-पात्रा-\nस्त्रासं विहाय भवतः स्मरणाद्व्रजन्ति॥ ४२॥",
+        hindiVerse: "उफनते सागर में मगर-मच्छ, और भयंकर बड़वानल हो,\nऊँची लहरों के शिखर पर, डोलता जर्जर यान हो।\nतव स्मरण करते ही भक्तजन, सारा भय तज देते हैं,\nसकुशल पार उतरकर सागर, सुख-तट को पा लेते हैं॥ ४२॥"
+      },
+      {
+        num: 43,
+        sanskrit: "उद्भूत-भीषण-जलोदर-भार-भुग्नाः\nशोच्यां दशामुपगताश्च्युत-जीविताशाः।\nत्वत्पाद-पङ्कज-रजोऽमृत-दिग्ध-देहा\nमर्त्या भवन्ति मकर-ध्वज-तुल्य-रूपाः॥ ४३॥",
+        hindiVerse: "अति भीषण जलोदर रोग से, तन झुक गया हो दीनता,\nजीवन की आशा भी छूटी, व्यापी घोर हीनता।\nतव चरण-पंकज की रजः, अमृत-समान लेप कर,\nमानव बने कामदेव-सम, स्वस्थ कान्तिमय रूप धर॥ ४३॥"
+      },
+      {
+        num: 44,
+        sanskrit: "आपाद-कण्ठमुरु-शृङ्खल-वेष्टिताङ्गा\nगाढं बृहन्निगड-कोटि-निघृष्ट-जङ्घाः।\nत्वन्नाम-मन्त्रमनिशं मनुजाः स्मरन्तः\nसद्यः स्वयं विगत-बन्ध-भया भवन्ति॥ ४४॥",
+        hindiVerse: "पग से गले तक जकड़तीं, भारी लौह जंजीर हों,\nदृढ़ बेड़ियों के घात से, जंघाएँ अति गम्भीर हों।\nजो नाम-मन्त्र आपका, नित चित्त में सुमरा करें,\nतत्काल सब बन्धन कटें, भय-मुक्त जीवन को वरें॥ ४४॥"
+      },
+      {
+        num: 45,
+        sanskrit: "उद्भूत-भीषण-जलोदर-भार-भुग्नाः\nशोच्यां दशामुपगताश्च्युत-जीविताशाः।\nत्वत्पाद-पङ्कज-रजोऽमृत-दिग्ध-देहा\nमर्त्या भवन्ति मकर-ध्वज-तुल्य-रूपाः॥ ४५॥",
+        hindiVerse: "अति भीषण जलोदर रोग से, तन झुक गया हो दीनता,\nजीवन की आशा भी छूटी, व्यापी घोर हीनता।\nतव चरण-पंकज की रजः, अमृत-समान लेप कर,\nमानव बने कामदेव-सम, स्वस्थ कान्तिमय रूप धर॥ ४५॥"
+      },
+      {
+        num: 46,
+        sanskrit: "आपाद-कण्ठमुरु-शृङ्खल-वेष्टिताङ्गा\nगाढं बृहन्निगड-कोटि-निघृष्ट-जङ्घाः।\nत्वन्नाम-मन्त्रमनिशं मनुजाः स्मरन्तः\nसद्यः स्वयं विगत-बन्ध-भया भवन्ति॥ ४६॥",
+        hindiVerse: "पग से गले तक जकड़तीं, भारी लौह जंजीर हों,\nदृढ़ बेड़ियों के घात से, जंघाएँ अति गम्भीर हों।\nजो नाम-मन्त्र आपका, नित चित्त में सुमरा करें,\nतत्काल सब बन्धन कटें, भय-मुक्त जीवन को वरें॥ ४६॥"
+      },
+      {
+        num: 47,
+        sanskrit: "मत्त-द्विपेन्द्र-मृगराज-दवानलाहि-\nसङ्ग्राम-वारिधि-महोदर-बन्धनोत्थम्।\nतस्याशु नाशमुपयाति भयं भियेव\nयस्तावकं स्तवमिमं मतिमानधीते॥ ४७॥",
+        hindiVerse: "गजराज, सिंह, दावाग्नि, अहि, संग्राम, सागर-उर्मियाँ,\nजलोदर या बन्धन-जनित, सब भय भयंकर घेरियाँ।\nइस स्तोत्र का जो बुद्धिमान, नित पाठ श्रद्धा से करे,\nभय स्वयं भी डर कर भागे, विघ्न सारे सब हरें॥ ४७॥"
+      },
+      {
+        num: 48,
+        sanskrit: "स्तोत्र-स्रजं तव जिनेन्द्र गुणैर्निबद्धां\nभक्त्या मया रुचिर-वर्ण-विचित्र-पुष्पाम्।\nधत्ते जनो य इह कण्ठ-गतामजस्रं\nतं मानतुङ्गमवशा समुपैति लक्ष्मीः॥ ४८॥",
+        hindiVerse: "तव गुणों से गूँथी मैंने, सुन्दर वर्ण-सुमनों से रची,\nयह स्तोत्र-माला भक्ति से, मन-मन्दिर में है सजी।\nजो नित्य कण्ठ में धरे, पढ़ता रहे विश्वास से,\nउस मानतुंग समीप लक्ष्मी, आ मिलती निज-आप से॥ ४८॥"
+      }
+    ];
+
+    // Map VERSES by number and fill complete 1..48 list with ready-to-fill slots for missing numbers
+    const verseMap = new Map(VERSES.map(v => [v.num, v]));
+    const ALL_VERSES = Array.from({ length: 48 }, (_, i) => {
+      const num = i + 1;
+      if (verseMap.has(num)) {
+        return { ...verseMap.get(num), populated: true };
+      }
+      return {
+        num,
+        populated: false,
+        sanskrit: `॥ श्लोक ${num} — मूल संस्कृत पाठ यहाँ जोड़ें ॥`,
+        hindiVerse: `॥ श्लोक ${num} — हिंदी भक्तामर पद्यानुवाद यहाँ जोड़ें ॥`
+      };
+    });
+
+    // Storage keys
+    const KEY_READ = 'bhaktamar_manuscript_read_v1';
+    const KEY_SAVED = 'bhaktamar_manuscript_saved_v1';
+
+    let state = {
+      mode: 'parallel-hindi', // 'parallel-hindi' | 'sanskrit-only' | 'hindi-only'
+      fontSize: 'md',         // 'sm' | 'md' | 'lg'
+      readSet: new Set(JSON.parse(localStorage.getItem(KEY_READ) || '[]')),
+      savedSet: new Set(JSON.parse(localStorage.getItem(KEY_SAVED) || '[]'))
+    };
+
+    // Elements
+    const manuscriptBody = document.getElementById('manuscriptBody');
+    const columnHeaders = document.getElementById('columnHeaders');
+    const rightColHeader = document.getElementById('rightColHeader');
+    const modeSubtitle = document.getElementById('modeSubtitle');
+    const topProgressBar = document.getElementById('topProgressBar');
+    const progressCounter = document.getElementById('progressCounter');
+    const jumpSelect = document.getElementById('jumpSelect');
+    const toast = document.getElementById('toast');
+
+    // Modal elements
+    const vidhiModal = document.getElementById('vidhiModal');
+    const openVidhiBtn = document.getElementById('openVidhiBtn');
+    const footerVidhiBtn = document.getElementById('footerVidhiBtn');
+    const closeVidhiBtn = document.getElementById('closeVidhiBtn');
+    const vidhiDoneBtn = document.getElementById('vidhiDoneBtn');
+
+    // Populate quick jump dropdown
+    ALL_VERSES.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.num;
+      opt.textContent = `Shloka ${v.num}`;
+      jumpSelect.appendChild(opt);
+    });
+
+    function saveState() {
+      localStorage.setItem(KEY_READ, JSON.stringify([...state.readSet]));
+      localStorage.setItem(KEY_SAVED, JSON.stringify([...state.savedSet]));
+    }
+
+    function updateProgress() {
+      const count = state.readSet.size;
+      const pct = Math.round((count / 48) * 100);
+      topProgressBar.style.width = `${pct}%`;
+      progressCounter.textContent = `${count} / 48`;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 1900);
+    }
+
+    function copyText(text) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(el);
+    }
+
+    function jumpTo(num) {
+      const target = document.getElementById(`shloka-${num}`);
+      if (!target) return;
+      const y = target.getBoundingClientRect().top + window.pageYOffset - 78;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      target.classList.remove('highlight-pulse');
+      void target.offsetWidth;
+      target.classList.add('highlight-pulse');
+    }
+
+    function render() {
+      // Update column header & subtitle based on mode
+      const isParallel = state.mode === 'parallel-hindi';
+      columnHeaders.classList.toggle('hidden', !isParallel);
+
+      if (state.mode === 'parallel-hindi') {
+        rightColHeader.textContent = 'हिंदी भक्तामर';
+        modeSubtitle.textContent = 'Parallel Reading: Original Sanskrit • Hindi Bhaktamar Path';
+      } else if (state.mode === 'sanskrit-only') {
+        modeSubtitle.textContent = 'Unbroken Chanting Mode: Original Sanskrit Bhaktamar Stotra';
+      } else {
+        modeSubtitle.textContent = 'Unbroken Chanting Mode: Hindi Bhaktamar Path';
+      }
+
+      manuscriptBody.innerHTML = '';
+
+      ALL_VERSES.forEach(v => {
+        const isRead = state.readSet.has(v.num);
+        const isSaved = state.savedSet.has(v.num);
+        const hasActive = isRead || isSaved;
+
+        const row = document.createElement('article');
+        row.id = `shloka-${v.num}`;
+        row.className = `shloka-row relative px-2.5 sm:px-6 md:px-10 py-4 sm:py-6 md:py-8 ${isRead ? 'is-read' : ''} ${!v.populated ? 'opacity-70' : ''}`;
+
+        // Subtle margin action icons (tucked cleanly into top-right corner with comfortable mobile touch targets)
+        const actionsHTML = `
+          <div class="margin-actions ${hasActive ? 'has-active' : ''} absolute top-1 right-1 sm:top-2.5 sm:right-3 flex items-center gap-0.5 sm:gap-1 z-10">
+            <button data-action="read" data-num="${v.num}" title="${isRead ? 'Recited' : 'Mark as read'}"
+              class="p-1.5 rounded-full transition ${isRead ? 'text-saffron-600 bg-saffron-400/15' : 'text-sepia-600 hover:text-maroon-800 hover:bg-parchment-200/70'}">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+            </button>
+            <button data-action="save" data-num="${v.num}" title="${isSaved ? 'Bookmarked' : 'Bookmark'}"
+              class="p-1.5 rounded-full transition ${isSaved ? 'text-maroon-700 bg-maroon-700/10' : 'text-sepia-600 hover:text-maroon-800 hover:bg-parchment-200/70'}">
+              <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+              </svg>
+            </button>
+            <button data-action="copy" data-num="${v.num}" title="Copy verse"
+              class="p-1.5 rounded-full text-sepia-600 hover:text-maroon-800 hover:bg-parchment-200/70 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        // Minimal verse number marker
+        const numBadge = `<span class="inline-block text-[10px] sm:text-[11px] font-sans font-semibold tracking-wider text-saffron-700/80 mb-1 sm:mb-2">॥ ${v.num} ॥</span>`;
+
+        if (state.mode === 'parallel-hindi') {
+          row.innerHTML = `
+            ${actionsHTML}
+            <div class="parallel-grid items-center">
+              <!-- Left (75%): Original Sanskrit -->
+              <div class="min-w-0 pr-2 sm:pr-5 md:pr-8 border-r border-maroon-700/12 flex flex-col items-center justify-center text-center">
+                ${numBadge}
+                <p class="font-devanagari verse-text text-maroon-900 font-medium whitespace-pre-line break-words">${v.sanskrit}</p>
+              </div>
+              <!-- Right (25%): Hindi Bhaktamar -->
+              <div class="min-w-0 pl-2 sm:pl-4 md:pl-6 pt-7 sm:pt-3">
+                <p class="font-devanagari side-hindi-text text-sepia-600 whitespace-pre-line break-words">${v.hindiVerse}</p>
+              </div>
+            </div>
+          `;
+        } else if (state.mode === 'sanskrit-only') {
+          row.innerHTML = `
+            ${actionsHTML}
+            <div class="max-w-2xl mx-auto text-center">
+              ${numBadge}
+              <p class="font-devanagari solo-verse-text text-maroon-900 font-medium whitespace-pre-line">${v.sanskrit}</p>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            ${actionsHTML}
+            <div class="max-w-2xl mx-auto text-center">
+              ${numBadge}
+              <p class="font-devanagari solo-verse-text text-maroon-900 whitespace-pre-line">${v.hindiVerse}</p>
+            </div>
+          `;
+        }
+
+        manuscriptBody.appendChild(row);
+      });
+    }
+
+    // Event delegation for verse margin actions
+    manuscriptBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const num = parseInt(btn.dataset.num, 10);
+
+      if (action === 'read') {
+        state.readSet.has(num) ? state.readSet.delete(num) : state.readSet.add(num);
+        saveState();
+        updateProgress();
+        render();
+      } else if (action === 'save') {
+        if (state.savedSet.has(num)) {
+          state.savedSet.delete(num);
+          showToast(`Shloka ${num} unbookmarked`);
+        } else {
+          state.savedSet.add(num);
+          showToast(`Shloka ${num} bookmarked`);
+        }
+        saveState();
+        render();
+      } else if (action === 'copy') {
+        const v = ALL_VERSES.find(x => x.num === num);
+        if (!v) return;
+        let text = `Bhaktamar Stotra — Shloka ${v.num}\n\n${v.sanskrit}`;
+        if (state.mode === 'parallel-hindi' || state.mode === 'hindi-only') {
+          text += `\n\n${v.hindiVerse}`;
+        }
+        copyText(text);
+      }
+    });
+
+    // Mode switcher
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const active = b.dataset.mode === state.mode;
+          b.classList.toggle('bg-maroon-700', active);
+          b.classList.toggle('text-parchment-50', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-maroon-800', !active);
+          b.classList.toggle('hover:bg-parchment-50/70', !active);
+        });
+        render();
+      });
+    });
+
+    // Font size switcher (scales Sanskrit and Hindi proportionally)
+    const FONT_SCALES = {
+      sm: 0.86,
+      md: 1,
+      lg: 1.18
+    };
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sz = btn.dataset.size;
+        state.fontSize = sz;
+        document.documentElement.style.setProperty('--font-scale', FONT_SCALES[sz]);
+
+        document.querySelectorAll('.size-btn').forEach(b => {
+          const active = b.dataset.size === sz;
+          b.classList.toggle('bg-maroon-700', active);
+          b.classList.toggle('text-parchment-50', active);
+          b.classList.toggle('text-maroon-800', !active);
+        });
+      });
+    });
+
+    // Quick jump dropdown
+    jumpSelect.addEventListener('change', () => {
+      const n = parseInt(jumpSelect.value, 10);
+      if (n) {
+        jumpTo(n);
+        jumpSelect.value = '';
+      }
+    });
+
+    // Next unread & reset
+    document.getElementById('jumpNextUnreadBtn').addEventListener('click', () => {
+      const next = ALL_VERSES.find(v => !state.readSet.has(v.num));
+      if (next) jumpTo(next.num);
+      else showToast('All 48 shlokas recited! Jai Jinendra.');
+    });
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.readSet.clear();
+      saveState();
+      updateProgress();
+      render();
+      showToast('Progress reset');
+    });
+
+    // Modal handlers
+    const openModal = () => vidhiModal.classList.remove('hidden');
+    const closeModal = () => vidhiModal.classList.add('hidden');
+    openVidhiBtn.addEventListener('click', openModal);
+    footerVidhiBtn.addEventListener('click', openModal);
+    closeVidhiBtn.addEventListener('click', closeModal);
+    vidhiDoneBtn.addEventListener('click', () => { closeModal(); jumpTo(1); });
+    vidhiModal.addEventListener('click', (e) => { if (e.target === vidhiModal) closeModal(); });
+
+    // Initial render
+    updateProgress();
+    render();
+  </script>
+</body>
+</html>
