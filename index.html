@@ -190,6 +190,31 @@
       }
     }
 
+    /* Clean Print / PDF layout */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1F1711 !important;
+      }
+      header,
+      footer,
+      .margin-actions,
+      .print-hide,
+      #toast,
+      #vidhiModal {
+        display: none !important;
+      }
+      .manuscript-sheet {
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .shloka-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border-bottom: 1px solid #E2D2B5 !important;
+      }
+    }
+
     /* Clean scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
@@ -236,6 +261,9 @@
           <button data-mode="hindi-only" class="mode-btn px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md text-maroon-800 hover:bg-parchment-50/70 transition">
             केवल हिंदी
           </button>
+          <button data-mode="mahima" class="mode-btn px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md text-maroon-800 hover:bg-parchment-50/70 transition">
+            महिमा (Mahima)
+          </button>
         </div>
       </div>
 
@@ -257,12 +285,49 @@
         <button id="openVidhiBtn" type="button" class="px-2 py-1 rounded-md border border-saffron-500/40 text-saffron-700 hover:bg-saffron-400/15 text-[11px] sm:text-xs font-medium transition">
           Vidhi
         </button>
+
+        <!-- Print / Save PDF button -->
+        <button id="printBtn" type="button" title="Print or Save as PDF" class="p-1.5 rounded-md border border-parchment-300 bg-parchment-50 text-maroon-800 hover:bg-parchment-200 transition" aria-label="Print or Save as PDF">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          </svg>
+        </button>
+
+        <!-- WhatsApp Share button -->
+        <button id="whatsappShareBtn" type="button" title="Share on WhatsApp" class="p-1.5 rounded-md border border-emerald-600/30 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition" aria-label="Share on WhatsApp">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.21-3.51-8.42zM12.07 21.8h-.01a9.86 9.86 0 01-5.03-1.38l-.36-.21-3.7.97.99-3.6-.23-.37a9.84 9.84 0 01-1.51-5.25c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.89a9.82 9.82 0 012.89 6.99c0 5.44-4.43 9.83-9.9 9.83zm5.42-7.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.11.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- ==================== MANUSCRIPT SURFACE ==================== -->
   <main class="flex-1 w-full max-w-5xl mx-auto px-0 sm:px-4 md:px-6 my-0 sm:my-6">
+    <!-- Subtle Daily Niyam (दैनिक नियम) Banner -->
+    <div id="dailyNiyamBanner" class="print-hide mx-2 sm:mx-0 mb-3 sm:mb-4 px-4 py-2.5 sm:py-3 rounded-lg bg-gradient-to-r from-maroon-800 via-maroon-700 to-maroon-800 text-parchment-50 border border-saffron-500/40 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <span class="text-saffron-400 text-base leading-none shrink-0" aria-hidden="true">🪔</span>
+        <div class="min-w-0">
+          <p id="niyamText" class="font-devanagari text-xs sm:text-sm font-medium text-parchment-50 leading-snug">
+            दैनिक नियम: आज का भक्तामर स्तोत्र पाठ संकल्प
+          </p>
+          <p id="niyamSubtext" class="text-[11px] text-parchment-200/90 leading-tight mt-0.5">
+            Recite daily with devotion • Streak: <span id="niyamStreakCount" class="font-semibold text-saffron-300">0</span> day(s)
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="niyamNextBtn" type="button" title="See another niyam" class="px-2 py-1.5 rounded-md border border-parchment-200/30 hover:bg-parchment-50/10 text-parchment-100 text-[11px] font-medium transition">
+          अन्य नियम ↻
+        </button>
+        <button id="niyamDoneBtn" type="button" class="px-3 py-1.5 rounded-md bg-saffron-500 hover:bg-saffron-400 text-maroon-900 text-xs font-semibold transition shadow-sm">
+          Mark Today Done ✓
+        </button>
+      </div>
+    </div>
+
     <div class="manuscript-sheet sm:rounded-sm overflow-hidden">
 
       <!-- Manuscript Title Header -->
@@ -302,16 +367,25 @@
 
       <!-- Manuscript Closing -->
       <section class="px-6 py-9 text-center border-t border-maroon-700/15 bg-parchment-100/40">
-        <p class="font-devanagari text-maroon-800 text-lg font-medium">
+        <p id="closingLine" class="font-devanagari text-maroon-800 text-lg font-medium">
           ॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥
         </p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-sepia-600">
+        <div id="closingActions" class="print-hide mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-sepia-600">
           <button id="jumpNextUnreadBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
             Jump to Next Unread
           </button>
           <span class="text-parchment-300">|</span>
           <button id="resetProgressBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
             Reset Progress
+          </button>
+          <span class="text-parchment-300">|</span>
+          <button id="goToMahimaBtn" type="button" class="font-medium text-maroon-700 hover:text-maroon-900 underline decoration-saffron-500/60 underline-offset-4 transition">
+            Read Bhaktamar Mahima →
+          </button>
+        </div>
+        <div id="mahimaBackAction" class="print-hide hidden mt-4">
+          <button id="backToStotraBtn" type="button" class="text-xs font-medium text-maroon-700 hover:text-maroon-900 underline decoration-saffron-500/60 underline-offset-4 transition">
+            ← Back to Complete 48 Shlokas
           </button>
         </div>
       </section>
@@ -630,12 +704,64 @@
       };
     });
 
+    // Bhaktamar Stotra Mahima — पं. हीरालाल जैन 'कौशल'
+    const MAHIMA_VERSES = [
+      {
+        num: 0,
+        text: "श्री भक्तामर का पाठ, करो नित प्रात, भक्ति मन लाई।\nसब संकट जायँ नशाई॥"
+      },
+      {
+        num: 1,
+        text: "जो ज्ञान-मान-मतवारे थे, मुनि मानतुङ्ग से हारे थे।\nचतुराई से उनने नृपति लिया बहकाई। सब संकट जायँ नशाई॥ १॥"
+      },
+      {
+        num: 2,
+        text: "मुनि जी को नृपति बुलाया था, सैनिक जा हुक्म सुनाया था।\nमुनि-वीतराग को आज्ञा नहीं सुहाई। सब संकट जायँ नशाई॥ २॥"
+      },
+      {
+        num: 3,
+        text: "उपसर्ग घोर तब आया था, बलपूर्वक पकड़ मंगाया था।\nहथकड़ी बेड़ियों से तन दिया बंधाई। सब संकट जायँ नशाई॥ ३॥"
+      },
+      {
+        num: 4,
+        text: "मुनि कारागृह भिजवाये थे, अड़तालिस ताले लगाये थे।\nक्रोधित नृप बाहर पहरा दिया बिठाई। सब संकट जायँ नशाई॥ ४॥"
+      },
+      {
+        num: 5,
+        text: "मुनि शांतभाव अपनाया था, श्री आदिनाथ को ध्याया था।\nहो ध्यान-मग्न 'भक्तामर' दिया बनाई। सब संकट जायँ नशाई॥ ५॥"
+      },
+      {
+        num: 6,
+        text: "सब बंधन टूट गये मुनि के, ताले सब स्वयं खुले उनके।\nकारागृह से आ बाहर दिये दिखाई। सब संकट जायँ नशाई॥ ६॥"
+      },
+      {
+        num: 7,
+        text: "राजा नत होकर आया था, अपराध क्षमा करवाया था।\nमुनि के चरणों में अनुपम-भक्ति दिखाई। सब संकट जायँ नशाई॥ ७॥"
+      },
+      {
+        num: 8,
+        text: "जो पाठ भक्ति से करता है, नित ऋभष-चरण चित धरता है।\nजो ऋद्धि-मंत्र का विधिवत् जाप कराई। सब संकट जायँ नशाई॥ ८॥"
+      },
+      {
+        num: 9,
+        text: "भय विघ्न उपद्रव टलते हैं, विपदा के दिवस बदलते हैं।\nसब मनवाँछित हों पूर्ण, शांति छा जाई। सब संकट जायँ नशाई॥ ९॥"
+      },
+      {
+        num: 10,
+        text: "जो वीतराग-आराधन है, आतम-उन्नति का साधन है।\nउससे प्राणी का भव-बन्धन कट जाई। सब संकट जायँ नशाई॥ १०॥"
+      },
+      {
+        num: 11,
+        text: "'कौशल' सुभक्ति को पहिचानो, संसार-दृष्टि बंधन जानो।\nलो 'भक्तामर' से आत्म-ज्योति प्रकटाई। सब संकट जायँ नशाई॥ ११॥"
+      }
+    ];
+
     // Storage keys
     const KEY_READ = 'bhaktamar_manuscript_read_v1';
     const KEY_SAVED = 'bhaktamar_manuscript_saved_v1';
 
     let state = {
-      mode: 'parallel-hindi', // 'parallel-hindi' | 'sanskrit-only' | 'hindi-only'
+      mode: 'parallel-hindi', // 'parallel-hindi' | 'sanskrit-only' | 'hindi-only' | 'mahima'
       fontSize: 'md',         // 'sm' | 'md' | 'lg'
       readSet: new Set(JSON.parse(localStorage.getItem(KEY_READ) || '[]')),
       savedSet: new Set(JSON.parse(localStorage.getItem(KEY_SAVED) || '[]'))
@@ -646,6 +772,9 @@
     const columnHeaders = document.getElementById('columnHeaders');
     const rightColHeader = document.getElementById('rightColHeader');
     const modeSubtitle = document.getElementById('modeSubtitle');
+    const closingLine = document.getElementById('closingLine');
+    const closingActions = document.getElementById('closingActions');
+    const mahimaBackAction = document.getElementById('mahimaBackAction');
     const topProgressBar = document.getElementById('topProgressBar');
     const progressCounter = document.getElementById('progressCounter');
     const jumpSelect = document.getElementById('jumpSelect');
@@ -716,18 +845,45 @@
     function render() {
       // Update column header & subtitle based on mode
       const isParallel = state.mode === 'parallel-hindi';
+      const isMahima = state.mode === 'mahima';
       columnHeaders.classList.toggle('hidden', !isParallel);
+      closingActions.classList.toggle('hidden', isMahima);
+      mahimaBackAction.classList.toggle('hidden', !isMahima);
 
       if (state.mode === 'parallel-hindi') {
         rightColHeader.textContent = 'हिंदी भक्तामर';
         modeSubtitle.textContent = 'Parallel Reading: Original Sanskrit • Hindi Bhaktamar Path';
+        closingLine.textContent = '॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥';
       } else if (state.mode === 'sanskrit-only') {
         modeSubtitle.textContent = 'Unbroken Chanting Mode: Original Sanskrit Bhaktamar Stotra';
-      } else {
+        closingLine.textContent = '॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥';
+      } else if (state.mode === 'hindi-only') {
         modeSubtitle.textContent = 'Unbroken Chanting Mode: Hindi Bhaktamar Path';
+        closingLine.textContent = '॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥';
+      } else {
+        modeSubtitle.textContent = "भक्तामर स्तोत्र महिमा — पं. हीरालाल जैन 'कौशल'";
+        closingLine.textContent = '॥ इति श्री भक्तामर स्तोत्र महिमा सम्पूर्णम् ॥';
       }
 
       manuscriptBody.innerHTML = '';
+
+      if (isMahima) {
+        MAHIMA_VERSES.forEach(m => {
+          const row = document.createElement('article');
+          row.className = 'shloka-row relative px-4 sm:px-8 md:px-12 py-5 sm:py-6 text-center';
+          const badge = m.num === 0
+            ? `<span class="inline-block text-[11px] font-devanagari font-semibold tracking-wider text-saffron-700 mb-2">॥ मंगलाचरण / टेक ॥</span>`
+            : `<span class="inline-block text-[10px] sm:text-[11px] font-sans font-semibold tracking-wider text-saffron-700/80 mb-1.5">॥ ${m.num} ॥</span>`;
+          row.innerHTML = `
+            <div class="max-w-2xl mx-auto">
+              ${badge}
+              <p class="font-devanagari solo-verse-text text-maroon-900 ${m.num === 0 ? 'font-semibold' : ''} whitespace-pre-line">${m.text}</p>
+            </div>
+          `;
+          manuscriptBody.appendChild(row);
+        });
+        return;
+      }
 
       ALL_VERSES.forEach(v => {
         const isRead = state.readSet.has(v.num);
@@ -836,18 +992,27 @@
     });
 
     // Mode switcher
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const active = b.dataset.mode === state.mode;
+        b.classList.toggle('bg-maroon-700', active);
+        b.classList.toggle('text-parchment-50', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('text-maroon-800', !active);
+        b.classList.toggle('hover:bg-parchment-50/70', !active);
+      });
+      if (mode === 'mahima') {
+        history.replaceState(null, '', '#mahima');
+      } else if (window.location.hash === '#mahima') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      render();
+    }
+
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.mode = btn.dataset.mode;
-        document.querySelectorAll('.mode-btn').forEach(b => {
-          const active = b.dataset.mode === state.mode;
-          b.classList.toggle('bg-maroon-700', active);
-          b.classList.toggle('text-parchment-50', active);
-          b.classList.toggle('shadow-sm', active);
-          b.classList.toggle('text-maroon-800', !active);
-          b.classList.toggle('hover:bg-parchment-50/70', !active);
-        });
-        render();
+        setMode(btn.dataset.mode);
       });
     });
 
@@ -894,6 +1059,14 @@
       render();
       showToast('Progress reset');
     });
+    document.getElementById('goToMahimaBtn').addEventListener('click', () => {
+      setMode('mahima');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('backToStotraBtn').addEventListener('click', () => {
+      setMode('parallel-hindi');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
     // Modal handlers
     const openModal = () => vidhiModal.classList.remove('hidden');
@@ -904,9 +1077,214 @@
     vidhiDoneBtn.addEventListener('click', () => { closeModal(); jumpTo(1); });
     vidhiModal.addEventListener('click', (e) => { if (e.target === vidhiModal) closeModal(); });
 
+    // Print / Save as PDF
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Share on WhatsApp
+    document.getElementById('whatsappShareBtn').addEventListener('click', () => {
+      const text = encodeURIComponent(
+        '🙏 Read the complete 48-shloka Bhaktamar Stotra in Sanskrit & Hindi (ad-free & mobile-friendly):\nhttps://bhaktamarstotra.in/'
+      );
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // Daily Niyam (दैनिक नियम) Banner Logic
+    const KEY_NIYAM = 'bhaktamar_daily_niyam_v1';
+    const niyamDoneBtn = document.getElementById('niyamDoneBtn');
+    const niyamNextBtn = document.getElementById('niyamNextBtn');
+    const niyamText = document.getElementById('niyamText');
+    const niyamStreakCount = document.getElementById('niyamStreakCount');
+    const niyamSubtext = document.getElementById('niyamSubtext');
+
+    const NIYAM_POOL = [
+      // 1. श्रावक के १४ नियम (Chaudah Niyam) — 1 to 14
+      { hi: 'दैनिक नियम (सचित्त): आज कच्ची हरी सब्जी, कच्चे फल या कच्चे जल के उपयोग की सीमित मर्यादा रखें।', en: 'Limit raw living produce or unboiled water today.' },
+      { hi: 'दैनिक नियम (द्रव्य): आज भोजन में भिन्न-भिन्न पदार्थों की संख्या (जैसे ७, ९ या ११) निश्चित करें।', en: 'Fix a maximum count of food items you will eat today.' },
+      { hi: 'दैनिक नियम (विगई): आज ६ विगई (घी, तेल, दूध, दही, गुड़/शक्कर, तला हुआ) में से कम से कम १ का त्याग करें।', en: 'Give up at least one of the 6 vigai today.' },
+      { hi: 'दैनिक नियम (उपानह): आज जूते-चप्पल व मोज़े पहनने की संख्या की मर्यादा रखें।', en: 'Limit the pairs of footwear used today.' },
+      { hi: 'दैनिक नियम (तंबोल): आज पान, सुपारी, लौंग, इलायची व मुखवास के उपयोग की मर्यादा या त्याग करें।', en: 'Limit or avoid mouth fresheners / pan-supari today.' },
+      { hi: 'दैनिक नियम (वस्त्र): आज शरीर पर धारण किए जाने वाले वस्त्रों की संख्या निश्चित करें।', en: 'Fix the number of garments you will wear today.' },
+      { hi: 'दैनिक नियम (कुसुम): आज फूल, इत्र, अगरबत्ती व सुगंधित द्रव्यों की मर्यादा रखें।', en: 'Limit perfumes, flowers, or scented items today.' },
+      { hi: 'दैनिक नियम (वाहन): आज केवल आवश्यक कार्य हेतु ही वाहन (कार, स्कूटर, बस) का उपयोग करें।', en: 'Use vehicles only for essential travel today.' },
+      { hi: 'दैनिक नियम (शयन): आज बैठने-सोने के आसन, कुर्सी व बिस्तर की संख्या की मर्यादा रखें।', en: 'Limit the seating/bedding surfaces used today.' },
+      { hi: 'दैनिक नियम (विलेपन): आज साबुन, तेल, क्रीम, पाउडर व चंदन आदि के उपयोग की मर्यादा रखें।', en: 'Limit soaps, oils, creams, and cosmetics today.' },
+      { hi: 'दैनिक नियम (ब्रह्मचर्य): आज मन, वचन व काया से शील और मर्यादा का पूर्ण पालन करें।', en: 'Practice restraint and purity in thought, word, and deed.' },
+      { hi: 'दैनिक नियम (दिशा): आज अपने आने-जाने की दिशा व दूरी (जैसे कि.मी. सीमा) निश्चित करें।', en: 'Set a simple distance/direction boundary for travel today.' },
+      { hi: 'दैनिक नियम (स्नान): आज स्नान व हाथ-पैर धोने में सीमित पानी (मर्यादित बाल्टी) का ही उपयोग करें।', en: 'Limit water and baths used today.' },
+      { hi: 'दैनिक नियम (भक्त): आज भोजन व पानी ग्रहण करने की संख्या (दिन में २ या ३ बार) निश्चित करें।', en: 'Fix how many times you will eat/drink today.' },
+
+      // 2. षट्-काय व जीव-दया मर्यादा (Six Living Beings) — 15 to 28
+      { hi: 'दैनिक नियम (पृथ्वीकाय): आज नमक, मिट्टी व पत्थर से बने पदार्थों का सीमित उपयोग करें।', en: 'Use salt and earth-based substances mindfully.' },
+      { hi: 'दैनिक नियम (अपकाय): आज पीने, नहाने व धोने के पानी की एक भी बूँद व्यर्थ न बहाएँ।', en: 'Save water and waste not a single drop today.' },
+      { hi: 'दैनिक नियम (तेउकाय): आज गैस, चूल्हे व बिजली के स्विच का अनावश्यक उपयोग न करें।', en: 'Turn off unused lights, stoves, and switches.' },
+      { hi: 'दैनिक नियम (वायुकाय): आज पंखा, कूलर व ए.सी. का केवल आवश्यकता होने पर ही उपयोग करें।', en: 'Use fans, coolers, and AC mindfully.' },
+      { hi: 'दैनिक नियम (वनस्पतिकाय): आज अनावश्यक फूल-पत्तियाँ न तोड़ें और हरे वृक्षों की रक्षा करें।', en: 'Avoid plucking leaves/flowers unnecessarily.' },
+      { hi: 'दैनिक नियम (त्रसकाय): आज चलते समय भूमि देखकर कदम रखें ताकि छोटे जीवों को कष्ट न हो।', en: 'Walk carefully to avoid harming tiny beings.' },
+      { hi: 'दैनिक नियम: आज हमेशा पानी को मोटे कपड़े या छलनी से छानकर ही पिएँ।', en: 'Drink only properly filtered water today.' },
+      { hi: 'दैनिक नियम: आज सूर्यास्त से पूर्व भोजन ग्रहण करने का प्रयास करें।', en: 'Have your evening meal before sunset.' },
+      { hi: 'दैनिक नियम: आज आलू, प्याज, लहसुन व गाजर आदि जमीकंद से परहेज करें।', en: 'Avoid root vegetables today.' },
+      { hi: 'दैनिक नियम: आज बाज़ार के खुले, बासी व डिब्बाबंद खाद्य पदार्थों से दूर रहें।', en: 'Avoid stale, open-market, or packaged junk food.' },
+      { hi: 'दैनिक नियम: आज शहद एवं जीव-हिंसा से युक्त उत्पादों का सर्वथा त्याग रखें।', en: 'Strictly avoid honey and harmful products.' },
+      { hi: 'दैनिक नियम: आज पक्षियों के लिए छत/बालकनी में स्वच्छ जल और दाना रखें।', en: 'Keep clean water and grains for birds.' },
+      { hi: 'दैनिक नियम: आज किसी भूखे पशु को रोटी या जल प्रदान करें।', en: 'Offer food or water to a hungry animal.' },
+      { hi: 'दैनिक नियम: आज यदि अनजाने में किसी जीव को कष्ट पहुँचे तो तुरंत "मिच्छामि दुक्कड़म्" कहें।', en: 'Say “Michhami Dukkadam” if any being is harmed unknowingly.' },
+
+      // 3. देव-पूजा, मंत्र व स्वाध्याय (Daily Worship & Study) — 29 to 48
+      { hi: 'दैनिक नियम: आज प्रातः शांत मन से ९ बार नवकार महामंत्र का जाप करें।', en: 'Chant Navkar Mahamantra 9 times peacefully.' },
+      { hi: 'दैनिक नियम: आज एक माला (१०८ बार) नवकार मंत्र का श्रद्धापूर्वक जाप करें।', en: 'Complete one mala (108 chants) of Navkar Mantra.' },
+      { hi: 'दैनिक नियम: आज संपूर्ण ४८ श्लोक भक्तामर स्तोत्र का भावपूर्वक पाठ करें।', en: 'Recite all 48 shlokas of Bhaktamar Stotra.' },
+      { hi: 'दैनिक नियम: आज भक्तामर स्तोत्र महिमा का पाठ या स्मरण करें।', en: 'Read or recall the Bhaktamar Stotra Mahima.' },
+      { hi: 'दैनिक नियम: आज जिनालय (मंदिर) में देव-दर्शन अथवा घर के मंदिर में वंदना करें।', en: 'Visit the temple or bow at your home shrine.' },
+      { hi: 'दैनिक नियम: आज आचार्य श्री व मुनिराजों को मन से नमन करें।', en: 'Offer mental reverence to Acharyas and Sadhus.' },
+      { hi: 'दैनिक नियम: आज प्रातः या संध्या में २४ तीर्थंकरों के पावन नामों का स्मरण करें।', en: 'Recall the sacred names of the 24 Tirthankaras.' },
+      { hi: 'दैनिक नियम: आज प्रथम तीर्थंकर भगवान आदिनाथ के गुणों का ध्यान करें।', en: 'Meditate on the virtues of Bhagwan Adinatha.' },
+      { hi: 'दैनिक नियम: आज दिन में एक बार पंचपरमेष्ठी (अरिहंत, सिद्ध, आचार्य, उपाध्याय, साधु) का स्मरण करें।', en: 'Remember the Panch Parmeshthi once today.' },
+      { hi: 'दैनिक नियम: आज कम से कम १५ मिनट किसी जैन शास्त्र या धार्मिक पुस्तक का पठन करें।', en: 'Read Jain scriptures for 15 minutes today.' },
+      { hi: 'दैनिक नियम: आज "सब जीवों से मैत्री भाव" का शांत मन से चिंतन करें।', en: 'Cultivate friendliness toward all living beings.' },
+      { hi: 'दैनिक नियम: आज संध्या में दिनभर के जाने-अनजाने दोषों की आलोचना व पश्चाताप (प्रतिक्रमण) करें।', en: 'Reflect on and repent for today’s mistakes.' },
+      { hi: 'दैनिक नियम: आज सोने से पहले ५ मिनट शरीर शिथिल रखकर शांत ध्यान (कायोत्सर्ग) करें।', en: 'Practice 5 minutes of Kayotsarga before sleep.' },
+      { hi: 'दैनिक नियम: आज कल के दिन हेतु कोई एक छोटा शुभ संकल्प (प्रत्याख्यान) लेकर सोएँ।', en: 'Take one small wholesome vow for tomorrow.' },
+      { hi: 'दैनिक नियम: आज प्रातः व संध्या में शुद्ध मन से दीपक या धूप प्रज्वलित करें।', en: 'Light a diya or incense morning and evening.' },
+      { hi: 'दैनिक नियम: आज अपने घर के मंदिर या पूजा आसन को स्वयं स्वच्छ करें।', en: 'Clean and tidy your home shrine mindfully.' },
+      { hi: 'दैनिक नियम: आज कुछ समय शांत भाव से जिन-भजन या स्तुति सुनें।', en: 'Listen peacefully to Jain bhajans or stutis.' },
+      { hi: 'दैनिक नियम: आज सुबह उठते ही सर्व जीवों के सुख-शांति की कामना करें।', en: 'Wish peace and happiness to all beings upon waking.' },
+      { hi: 'दैनिक नियम: आज परिवार या बच्चों को एक जैन धर्म की नैतिक कहानी सुनाएँ।', en: 'Share a Jain moral story with family or children.' },
+      { hi: 'दैनिक नियम: आज सोने से पहले मन से कहें— "खमामि सव्व जीवा, सव्वे जीवा खमंतु मे।"', en: 'Seek forgiveness from all beings before sleep.' },
+
+      // 4. अणुव्रत, वाणी व चारित्र (Ethics, Speech & Character) — 49 to 74
+      { hi: 'दैनिक नियम: आज किसी भी जीव को मन, वचन या काया से दुःख न दें (अहिंसा)।', en: 'Practice non-violence in thought, word, and action.' },
+      { hi: 'दैनिक नियम: आज दिनभर छोटे से छोटे काम में भी झूठ न बोलने का संकल्प लें।', en: 'Speak only the truth all day today.' },
+      { hi: 'दैनिक नियम: आज केवल वही बोलें जो सत्य, हितकारी और मधुर (हित-मित-प्रिय) हो।', en: 'Speak only what is true, helpful, and gentle.' },
+      { hi: 'दैनिक नियम: आज बिना पूछे किसी की छोटी-सी भी वस्तु उपयोग में न लें (अस्तेय)।', en: 'Do not take anything without permission.' },
+      { hi: 'दैनिक नियम: आज अनावश्यक वस्तुओं के संचय से बचें और संतोष (अपरिग्रह) रखें।', en: 'Avoid unnecessary accumulation; practice contentment.' },
+      { hi: 'दैनिक नियम: आज किसी पर गुस्सा आए तो ३ गहरी साँसें लेकर शांत रहें (क्रोध त्याग)।', en: 'Take 3 deep breaths instead of reacting in anger.' },
+      { hi: 'दैनिक नियम: आज अभिमान छोड़कर सभी से विनम्रता से मिलें (मान त्याग)।', en: 'Let go of ego and greet everyone humbly.' },
+      { hi: 'दैनिक नियम: आज छल-कपट व दिखावे से दूर रहकर सरल व्यवहार रखें (माया त्याग)।', en: 'Stay simple and free from deceit today.' },
+      { hi: 'दैनिक नियम: आज अनावश्यक खरीदारी या लालच से स्वयं को रोकें (लोभ त्याग)।', en: 'Restrain greed and unnecessary spending today.' },
+      { hi: 'दैनिक नियम: आज किसी की भी चुगली या बुराई न करने का नियम लें (निंदा त्याग)।', en: 'Avoid gossiping or criticizing others today.' },
+      { hi: 'दैनिक नियम: आज दिन में कम से कम ५–१० मिनट पूर्ण मौन का अभ्यास करें।', en: 'Spend 5–10 minutes in complete silence.' },
+      { hi: 'दैनिक नियम: आज अनावश्यक बातों से बचकर कम बोलें और अधिक सुनें (अल्प-भाषण)।', en: 'Speak less and listen patiently today.' },
+      { hi: 'दैनिक नियम: आज किसी भी व्यर्थ बहस से दूर रहकर शांति चुनें।', en: 'Walk away from unnecessary arguments.' },
+      { hi: 'दैनिक नियम: आज अपने माता-पिता व बड़ों के चरण स्पर्श कर आशीर्वाद लें।', en: 'Seek blessings from your parents and elders.' },
+      { hi: 'दैनिक नियम: आज किसी बुजुर्ग के पास बैठकर उनकी बात धैर्य से सुनें।', en: 'Spend time listening patiently to an elder.' },
+      { hi: 'दैनिक नियम: आज दूसरों की कमियाँ देखने के बजाय अपनी एक कमी सुधारें।', en: 'Work on one personal flaw instead of judging others.' },
+      { hi: 'दैनिक नियम: आज किसी की उन्नति देखकर मन से प्रसन्न हों (मुदिता)।', en: 'Rejoice in others’ success without envy.' },
+      { hi: 'दैनिक नियम: आज किसी पुराने मनमुटाव को भुलाकर मन से क्षमा कर दें।', en: 'Forgive someone from your heart for a past hurt.' },
+      { hi: 'दैनिक नियम: आज बातचीत में "कृपया", "धन्यवाद" व "क्षमा करें" का प्रयोग करें।', en: 'Use polite words like please, thank you, and sorry.' },
+      { hi: 'दैनिक नियम: आज किसी भी बात को बढ़ा-चढ़ाकर न कहें।', en: 'Avoid exaggerating facts or stories today.' },
+      { hi: 'दैनिक नियम: आज अपने काम या व्यापार में किसी भी शॉर्टकट व छल से बचें।', en: 'Choose complete honesty in your work today.' },
+      { hi: 'दैनिक नियम: आज किसी को दिया हुआ अपना हर छोटा-बड़ा वादा निभाएँ।', en: 'Keep every promise you make today.' },
+      { hi: 'दैनिक नियम: आज कम से कम ३ चीज़ों के लिए मन से आभार (कृतज्ञता) व्यक्त करें।', en: 'Feel genuine gratitude for 3 blessings today.' },
+      { hi: 'दैनिक नियम: आज किसी एक व्यक्ति के अच्छे गुण की सच्ची प्रशंसा करें।', en: 'Sincerely appreciate someone’s good quality.' },
+      { hi: 'दैनिक नियम: आज किसी के प्रति बिना जाने गलत राय न बनाएँ।', en: 'Let go of assumptions and judgments about others.' },
+      { hi: 'दैनिक नियम: आज सुख-दुःख व अनुकूल-प्रतिकूल परिस्थिति में शांत रहें (समता भाव)।', en: 'Stay calm and balanced through ups and downs.' },
+
+      // 5. आहार, संयम व दैनिक दिनचर्या (Diet, Self-Control & Routine) — 75 to 100
+      { hi: 'दैनिक नियम: आज भूख से थोड़ा कम भोजन (ऊनोदरी) करें।', en: 'Eat slightly less than full to practice moderation.' },
+      { hi: 'दैनिक नियम: आज अपनी थाली में उतना ही लें जितना खा सकें; जूठन न छोड़ें।', en: 'Take only what you can finish; waste no food.' },
+      { hi: 'दैनिक नियम: आज किसी एक प्रिय मिठाई, नमकीन या स्वाद का त्याग करें (रस परित्याग)।', en: 'Give up one favorite snack or taste today.' },
+      { hi: 'दैनिक नियम: आज चाय, कॉफी या कोल्ड ड्रिंक से परहेज का प्रयास करें।', en: 'Skip tea, coffee, or sugary drinks today.' },
+      { hi: 'दैनिक नियम: आज समोसे, पकौड़े व अधिक तले भोजन से दूर रहें।', en: 'Avoid deep-fried foods today.' },
+      { hi: 'दैनिक नियम: आज एक समय का भोजन पूर्णतः शुद्ध व सात्विक रखें।', en: 'Have at least one pure, simple sattvic meal.' },
+      { hi: 'दैनिक नियम: आज कम से कम एक बार बिना टीवी या फोन देखे शांत भाव से भोजन करें।', en: 'Eat one meal quietly without screens.' },
+      { hi: 'दैनिक नियम: आज भोजन शुरू करने से पहले अन्नदाता व प्रकृति को धन्यवाद दें।', en: 'Pause in gratitude before starting your meal.' },
+      { hi: 'दैनिक नियम: आज परिवार के साथ बैठकर प्रेमपूर्वक भोजन ग्रहण करें।', en: 'Share a calm meal together with family.' },
+      { hi: 'दैनिक नियम: आज दिन में कम से कम १ घंटा मोबाइल व टीवी से दूर रहें।', en: 'Stay away from screens for one full hour.' },
+      { hi: 'दैनिक नियम: आज अनावश्यक सोशल मीडिया स्क्रॉलिंग से स्वयं को रोकें।', en: 'Avoid mindless scrolling on social media.' },
+      { hi: 'दैनिक नियम: आज प्रातः सूर्योदय के समय या उससे पूर्व जागने का प्रयास करें।', en: 'Wake up early and enjoy the peaceful morning.' },
+      { hi: 'दैनिक नियम: आज अपना आवश्यक कार्य कल पर न टालें (आलस्य त्याग)।', en: 'Avoid procrastination; finish today’s key task.' },
+      { hi: 'दैनिक नियम: आज अपने कमरे या कार्यस्थल की मेज को साफ व व्यवस्थित करें।', en: 'Keep your room or workspace clean and tidy.' },
+      { hi: 'दैनिक नियम: आज अपने घर के मुख्य द्वार को स्वच्छ और शांत रखें।', en: 'Keep your home entrance neat and welcoming.' },
+      { hi: 'दैनिक नियम: आज सिंगल-यूज़ प्लास्टिक से बचें और कपड़े का थैला उपयोग करें।', en: 'Avoid single-use plastic today.' },
+      { hi: 'दैनिक नियम: आज किसी एक पौधे या वृक्ष को जल दें।', en: 'Water a plant and care for nature.' },
+      { hi: 'दैनिक नियम: आज किसी जरूरतमंद को अन्न, जल या एक पुरानी वस्तु दान करें।', en: 'Donate food, water, or an unused item.' },
+      { hi: 'दैनिक नियम: आज किसी बच्चे की पढ़ाई में सहयोग या प्रोत्साहन दें।', en: 'Encourage or help a child with learning.' },
+      { hi: 'दैनिक नियम: आज किसी अस्वस्थ या दुखी परिजन का हालचाल पूछें।', en: 'Check in warmly on someone unwell or troubled.' },
+      { hi: 'दैनिक नियम: आज किसी पुराने मित्र या रिश्तेदार से प्रेमपूर्वक बात करें।', en: 'Reconnect kindly with an old friend or relative.' },
+      { hi: 'दैनिक नियम: आज वाहन चलाते समय किसी राहगीर या चालक को पहले रास्ता दें।', en: 'Be patient and yield to others on the road.' },
+      { hi: 'दैनिक नियम: आज कम से कम १० मिनट शांत बैठकर गहरी साँसें लें।', en: 'Practice 10 minutes of calm, deep breathing.' },
+      { hi: 'दैनिक नियम: आज रात सोने से पहले दिन के ३ अच्छे कार्य लिखें।', en: 'Note down 3 good deeds from your day.' },
+      { hi: 'दैनिक नियम: आज अपना हर कार्य मंगल भावना और शांत मन से प्रारंभ करें।', en: 'Begin every task today with a pure intention.' },
+      { hi: 'दैनिक नियम: आज प्रभु आदिनाथ से समस्त विश्व के जीवों की शांति हेतु प्रार्थना करें।', en: 'Pray to Bhagwan Adinatha for universal peace.' }
+    ];
+
+    function getTodayNiyamIndex() {
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      return dayOfYear % NIYAM_POOL.length;
+    }
+
+    let currentNiyamIdx = getTodayNiyamIndex();
+
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadNiyam() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_NIYAM) || '{"lastDate":"","streak":0}');
+      } catch {
+        return { lastDate: '', streak: 0 };
+      }
+    }
+
+    function renderNiyam() {
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      const data = loadNiyam();
+      const activeStreak = (data.lastDate === today || data.lastDate === yesterday) ? data.streak : 0;
+      const doneToday = data.lastDate === today;
+      const item = NIYAM_POOL[currentNiyamIdx];
+
+      niyamText.textContent = item.hi;
+
+      if (doneToday) {
+        niyamDoneBtn.textContent = 'Completed Today ✓';
+        niyamDoneBtn.classList.remove('bg-saffron-500', 'hover:bg-saffron-400', 'text-maroon-900');
+        niyamDoneBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'text-white');
+        niyamSubtext.innerHTML = `${item.en} • आज का नियम पूर्ण हुआ • Streak: <span id="niyamStreakCount" class="font-semibold text-saffron-300">${activeStreak}</span> day(s)`;
+      } else {
+        niyamDoneBtn.textContent = 'Mark Today Done ✓';
+        niyamDoneBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'text-white');
+        niyamDoneBtn.classList.add('bg-saffron-500', 'hover:bg-saffron-400', 'text-maroon-900');
+        niyamSubtext.innerHTML = `${item.en} • Streak: <span id="niyamStreakCount" class="font-semibold text-saffron-300">${activeStreak}</span> day(s)`;
+      }
+    }
+
+    niyamNextBtn.addEventListener('click', () => {
+      currentNiyamIdx = (currentNiyamIdx + 1) % NIYAM_POOL.length;
+      renderNiyam();
+    });
+
+    niyamDoneBtn.addEventListener('click', () => {
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      const data = loadNiyam();
+      if (data.lastDate === today) {
+        showToast('आज का नियम पहले ही पूर्ण है 🙏');
+        return;
+      }
+      const newStreak = data.lastDate === yesterday ? (data.streak + 1) : 1;
+      localStorage.setItem(KEY_NIYAM, JSON.stringify({ lastDate: today, streak: newStreak }));
+      renderNiyam();
+      showToast(`जय जिनेंद्र! Daily Niyam completed (Streak: ${newStreak})`);
+    });
+
+    // Open Mahima tab automatically if URL ends with #mahima or ?tab=mahima
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.hash === '#mahima' || params.get('tab') === 'mahima') {
+      state.mode = 'mahima';
+    }
+
     // Initial render
+    renderNiyam();
     updateProgress();
-    render();
+    setMode(state.mode);
   </script>
 </body>
 </html>
