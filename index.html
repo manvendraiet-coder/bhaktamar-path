@@ -370,18 +370,20 @@
         <p id="closingLine" class="font-devanagari text-maroon-800 text-lg font-medium">
           ॥ इति श्री मानतुंगाचार्य विरचित भक्तामर स्तोत्रं सम्पूर्णम् ॥
         </p>
-        <div id="closingActions" class="print-hide mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-sepia-600">
-          <button id="jumpNextUnreadBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
-            Jump to Next Unread
+        <div id="closingActions" class="print-hide mt-6 flex flex-col items-center justify-center gap-4">
+          <button id="goToMahimaBtn" type="button" class="font-devanagari px-8 py-3.5 rounded-xl bg-gradient-to-r from-maroon-800 via-maroon-700 to-maroon-800 hover:from-maroon-700 hover:to-maroon-700 text-parchment-50 text-base sm:text-lg font-semibold shadow-md hover:shadow-lg border border-saffron-500/50 transition-all duration-200 flex items-center gap-2">
+            <span>भक्तामर महिमा पढ़ें</span>
+            <span aria-hidden="true">→</span>
           </button>
-          <span class="text-parchment-300">|</span>
-          <button id="resetProgressBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
-            Reset Progress
-          </button>
-          <span class="text-parchment-300">|</span>
-          <button id="goToMahimaBtn" type="button" class="font-medium text-maroon-700 hover:text-maroon-900 underline decoration-saffron-500/60 underline-offset-4 transition">
-            Read Bhaktamar Mahima →
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-sepia-600">
+            <button id="jumpNextUnreadBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
+              Jump to Next Unread
+            </button>
+            <span class="text-parchment-300">|</span>
+            <button id="resetProgressBtn" type="button" class="underline decoration-dotted hover:text-maroon-800 transition">
+              Reset Progress
+            </button>
+          </div>
         </div>
         <div id="mahimaBackAction" class="print-hide hidden mt-4">
           <button id="backToStotraBtn" type="button" class="text-xs font-medium text-maroon-700 hover:text-maroon-900 underline decoration-saffron-500/60 underline-offset-4 transition">
