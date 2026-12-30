@@ -286,6 +286,17 @@
           Vidhi
         </button>
 
+        <!-- Mic / Listen to jump to the shloka being chanted -->
+        <button id="listenMicBtn" type="button" title="श्लोक सुनकर खोजें (माइक से चल रहा श्लोक खोजें)"
+          class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-maroon-700/30 bg-parchment-50 text-maroon-800 hover:bg-maroon-700 hover:text-parchment-50 text-[11px] sm:text-xs font-medium transition"
+          aria-label="श्लोक सुनकर खोजें">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+          </svg>
+          <span id="listenMicLabel" class="font-devanagari">श्लोक सुनकर खोजें</span>
+        </button>
+
         <!-- Print / Save PDF button -->
         <button id="printBtn" type="button" title="Print or Save as PDF" class="p-1.5 rounded-md border border-parchment-300 bg-parchment-50 text-maroon-800 hover:bg-parchment-200 transition" aria-label="Print or Save as PDF">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1094,6 +1105,120 @@
         '🙏 Read the complete 48-shloka Bhaktamar Stotra in Sanskrit & Hindi (ad-free & mobile-friendly):\nhttps://bhaktamarstotra.in/'
       );
       window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+    });
+
+    // ==================== MIC / VOICE SHLOKA FINDER ====================
+    const listenMicBtn = document.getElementById('listenMicBtn');
+    const listenMicLabel = document.getElementById('listenMicLabel');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function normalizeDevanagari(str) {
+      return (str || '')
+        .replace(/[।॥,\.\!\?\-—\(\)'":;\n]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findBestMatchingShloka(transcript) {
+      const clean = normalizeDevanagari(transcript);
+      const words = clean.split(' ').filter(w => w.length >= 2);
+      if (!words.length) return null;
+
+      let bestNum = null;
+      let bestScore = 0;
+
+      for (const v of ALL_VERSES) {
+        if (!v.populated) continue;
+        const haystack = normalizeDevanagari(v.sanskrit + ' ' + v.hindiVerse);
+        let score = 0;
+        for (const w of words) {
+          if (haystack.includes(w)) {
+            score += w.length >= 4 ? 2 : 1;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestNum = v.num;
+        }
+      }
+      return bestScore >= 2 ? bestNum : null;
+    }
+
+    let recognition = null;
+    let isListening = false;
+
+    function setMicUI(listening) {
+      isListening = listening;
+      if (listening) {
+        listenMicLabel.textContent = 'सुन रहा हूँ...';
+        listenMicBtn.classList.add('bg-red-700', 'text-white', 'border-red-700', 'animate-pulse');
+        listenMicBtn.classList.remove('bg-parchment-50', 'text-maroon-800', 'border-maroon-700/30');
+      } else {
+        listenMicLabel.textContent = 'श्लोक सुनकर खोजें';
+        listenMicBtn.classList.remove('bg-red-700', 'text-white', 'border-red-700', 'animate-pulse');
+        listenMicBtn.classList.add('bg-parchment-50', 'text-maroon-800', 'border-maroon-700/30');
+      }
+    }
+
+    listenMicBtn.addEventListener('click', () => {
+      if (!SpeechRecognition) {
+        showToast('Voice detection is not supported in this browser. Try Chrome.');
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 2;
+
+      recognition.onstart = () => {
+        setMicUI(true);
+        showToast('Listening to chanting...');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript + ' ';
+        }
+        const matchNum = findBestMatchingShloka(transcript);
+        if (matchNum) {
+          if (state.mode === 'mahima') setMode('parallel-hindi');
+          jumpTo(matchNum);
+          showToast(`Jumped to Shloka ${matchNum} 🙏`);
+          if (event.results[event.results.length - 1].isFinal) {
+            recognition.stop();
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        setMicUI(false);
+        if (event.error === 'not-allowed') {
+          showToast('Please allow microphone access in your browser.');
+        } else if (event.error === 'no-speech') {
+          showToast('No chanting heard. Please try again.');
+        } else {
+          showToast('Could not detect shloka. Try again.');
+        }
+      };
+
+      recognition.onend = () => {
+        setMicUI(false);
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        setMicUI(false);
+        showToast('Unable to start microphone.');
+      }
     });
 
     // Daily Niyam (दैनिक नियम) Banner Logic
