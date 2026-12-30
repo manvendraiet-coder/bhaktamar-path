@@ -1112,178 +1112,181 @@
     const listenMicLabel = document.getElementById('listenMicLabel');
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    function normalizeDevanagari(str) {
-      return (str || '')
-        .replace(/[।॥,\.\!\?\-—\(\)'":;\n]/g, ' ')
-        // Unify commonly confused consonants in speech-to-text
-        .replace(/[षश]/g, 'स')
-        .replace(/ण/g, 'न')
-        .replace(/व/g, 'ब')
-        .replace(/य़/g, 'य')
-        // Strip matras, nukta, chandrabindu, anusvara, visarga, halant for phonetic skeleton match
-        .replace(/[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function getTrigrams(text) {
-      const compact = text.replace(/\s+/g, '');
-      const set = new Set();
-      for (let i = 0; i <= compact.length - 3; i++) {
-        set.add(compact.slice(i, i + 3));
+    try {
+      function normalizeDevanagari(str) {
+        return (str || '')
+          .replace(/[।॥,\.\!\?\-—\(\)'":;\n]/g, ' ')
+          // Unify commonly confused consonants in speech-to-text
+          .replace(/[षश]/g, 'स')
+          .replace(/ण/g, 'न')
+          .replace(/व/g, 'ब')
+          .replace(/य़/g, 'य')
+          // Strip matras, nukta, chandrabindu, anusvara, visarga, halant for phonetic skeleton match
+          .replace(/[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
-      return set;
-    }
 
-    // Precompute how many verses each word & trigram appears in (rare words get much higher weight)
-    const VERSE_INDEX = ALL_VERSES.filter(v => v.populated).map(v => {
-      const haystack = normalizeDevanagari(v.sanskrit + ' ' + v.hindiVerse);
-      const compact = haystack.replace(/\s+/g, '');
-      const wordSet = new Set(haystack.split(' ').filter(w => w.length >= 2));
-      return { num: v.num, haystack, compact, wordSet, trigrams: getTrigrams(haystack) };
-    });
+      function getTrigrams(text) {
+        const compact = text.replace(/\s+/g, '');
+        const set = new Set();
+        for (let i = 0; i <= compact.length - 3; i++) {
+          set.add(compact.slice(i, i + 3));
+        }
+        return set;
+      }
 
-    const wordDocFreq = {};
-    const trigramDocFreq = {};
-    for (const item of VERSE_INDEX) {
-      for (const w of item.wordSet) wordDocFreq[w] = (wordDocFreq[w] || 0) + 1;
-      for (const g of item.trigrams) trigramDocFreq[g] = (trigramDocFreq[g] || 0) + 1;
-    }
+      // Precompute how many verses each word & trigram appears in (rare words get much higher weight)
+      const VERSE_INDEX = ALL_VERSES.filter(v => v.populated).map(v => {
+        const haystack = normalizeDevanagari(v.sanskrit + ' ' + v.hindiVerse);
+        const compact = haystack.replace(/\s+/g, '');
+        const wordSet = new Set(haystack.split(' ').filter(w => w.length >= 2));
+        return { num: v.num, haystack, compact, wordSet, trigrams: getTrigrams(haystack) };
+      });
 
-    function findBestMatchingShloka(transcript) {
-      const clean = normalizeDevanagari(transcript);
-      const words = [...new Set(clean.split(' ').filter(w => w.length >= 2))];
-      // Require at least 3 spoken words before attempting a match
-      if (words.length < 3) return null;
-
-      const spokenTrigrams = getTrigrams(clean);
-      const totalN = VERSE_INDEX.length;
-      const scored = [];
-
+      const wordDocFreq = {};
+      const trigramDocFreq = {};
       for (const item of VERSE_INDEX) {
-        let matchedWords = 0;
-        let wordScore = 0;
+        for (const w of item.wordSet) wordDocFreq[w] = (wordDocFreq[w] || 0) + 1;
+        for (const g of item.trigrams) trigramDocFreq[g] = (trigramDocFreq[g] || 0) + 1;
+      }
 
-        for (const w of words) {
-          if (item.haystack.includes(w)) {
-            matchedWords++;
-            // Rare words appearing in fewer verses get much higher weight (TF-IDF style)
-            const df = wordDocFreq[w] || totalN;
-            const rarity = Math.log(1 + totalN / df);
-            wordScore += rarity * (w.length >= 4 ? 2.2 : 1.3);
+      function findBestMatchingShloka(transcript) {
+        const clean = normalizeDevanagari(transcript);
+        const words = [...new Set(clean.split(' ').filter(w => w.length >= 2))];
+        // Require at least 3 spoken words before attempting a match
+        if (words.length < 3) return null;
+
+        const spokenTrigrams = getTrigrams(clean);
+        const totalN = VERSE_INDEX.length;
+        const scored = [];
+
+        for (const item of VERSE_INDEX) {
+          let matchedWords = 0;
+          let wordScore = 0;
+
+          for (const w of words) {
+            if (item.haystack.includes(w)) {
+              matchedWords++;
+              // Rare words appearing in fewer verses get much higher weight (TF-IDF style)
+              const df = wordDocFreq[w] || totalN;
+              const rarity = Math.log(1 + totalN / df);
+              wordScore += rarity * (w.length >= 4 ? 2.2 : 1.3);
+            }
           }
-        }
 
-        let matchedGrams = 0;
-        let gramScore = 0;
-        for (const g of spokenTrigrams) {
-          if (item.compact.includes(g)) {
-            matchedGrams++;
-            const df = trigramDocFreq[g] || totalN;
-            gramScore += Math.log(1 + totalN / df);
+          let matchedGrams = 0;
+          let gramScore = 0;
+          for (const g of spokenTrigrams) {
+            if (item.compact.includes(g)) {
+              matchedGrams++;
+              const df = trigramDocFreq[g] || totalN;
+              gramScore += Math.log(1 + totalN / df);
+            }
           }
+
+          const wordRatio = matchedWords / words.length;
+          const gramRatio = spokenTrigrams.size > 0 ? matchedGrams / spokenTrigrams.size : 0;
+          const totalScore = wordScore + gramScore * 0.65;
+
+          scored.push({ num: item.num, totalScore, matchedWords, wordRatio, gramRatio });
         }
 
-        const wordRatio = matchedWords / words.length;
-        const gramRatio = spokenTrigrams.size > 0 ? matchedGrams / spokenTrigrams.size : 0;
-        const totalScore = wordScore + gramScore * 0.65;
+        scored.sort((a, b) => b.totalScore - a.totalScore);
+        const best = scored[0];
+        const second = scored[1];
 
-        scored.push({ num: item.num, totalScore, matchedWords, wordRatio, gramRatio });
+        const strongCoverage = (best.matchedWords >= 3 && best.wordRatio >= 0.45) || best.gramRatio >= 0.5;
+        const clearLead = !second || (best.totalScore >= second.totalScore * 1.25 && (best.totalScore - second.totalScore) >= 3);
+
+        return (strongCoverage && clearLead) ? best.num : null;
       }
 
-      scored.sort((a, b) => b.totalScore - a.totalScore);
-      const best = scored[0];
-      const second = scored[1];
+      let recognition = null;
+      let isListening = false;
+      let lastJumpedNum = null;
 
-      // Jump only if:
-      // 1. At least 3 words matched (or >= 50% of spoken words & >= 45% of trigrams)
-      // 2. Best match clearly leads the runner-up (prevents random jumps on repeating words)
-      const strongCoverage = (best.matchedWords >= 3 && best.wordRatio >= 0.45) || best.gramRatio >= 0.5;
-      const clearLead = !second || (best.totalScore >= second.totalScore * 1.25 && (best.totalScore - second.totalScore) >= 3);
+      function setMicUI(listening) {
+        isListening = listening;
+        listenMicLabel.textContent = listening ? 'सुन रहा हूँ...' : 'श्लोक सुनकर खोजें';
+        listenMicBtn.classList.toggle('bg-maroon-700', listening);
+        listenMicBtn.classList.toggle('text-parchment-50', listening);
+        listenMicBtn.classList.toggle('animate-pulse', listening);
+        listenMicBtn.classList.toggle('bg-parchment-50', !listening);
+        listenMicBtn.classList.toggle('text-maroon-800', !listening);
+      }
 
-      return (strongCoverage && clearLead) ? best.num : null;
+      if (listenMicBtn) {
+        listenMicBtn.addEventListener('click', () => {
+          if (!SpeechRecognition) {
+            showToast('Voice search is not supported in this browser.');
+            return;
+          }
+
+          if (isListening && recognition) {
+            recognition.stop();
+            return;
+          }
+
+          recognition = new SpeechRecognition();
+          recognition.lang = 'hi-IN';
+          recognition.interimResults = true;
+          recognition.continuous = true;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => {
+            lastJumpedNum = null;
+            setMicUI(true);
+            showToast('सुन रहा हूँ... पूरा एक पद/पंक्ति बोलें');
+          };
+
+          recognition.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript + ' ';
+            }
+            const cleanTranscript = transcript.trim();
+            const matchNum = findBestMatchingShloka(cleanTranscript);
+            const isFinal = event.results[event.results.length - 1].isFinal;
+
+            if (matchNum && matchNum !== lastJumpedNum) {
+              lastJumpedNum = matchNum;
+              if (state.mode === 'mahima') setMode('parallel-hindi');
+              jumpTo(matchNum);
+              showToast(`श्लोक ${matchNum} मिला 🙏`);
+              recognition.stop();
+            } else if (isFinal && !matchNum) {
+              const preview = cleanTranscript.length > 28 ? cleanTranscript.slice(0, 28) + '…' : cleanTranscript;
+              showToast(`सुना: "${preview}" — थोड़ा और स्पष्ट बोलें`);
+            }
+          };
+
+          recognition.onerror = (event) => {
+            setMicUI(false);
+            if (event.error === 'not-allowed') {
+              showToast('Please allow microphone access in your browser.');
+            } else if (event.error === 'no-speech') {
+              showToast('No chanting heard. Please try again.');
+            } else {
+              showToast('Could not detect shloka. Try again.');
+            }
+          };
+
+          recognition.onend = () => {
+            setMicUI(false);
+          };
+
+          try {
+            recognition.start();
+          } catch (e) {
+            setMicUI(false);
+            showToast('Unable to start microphone.');
+          }
+        });
+      }
+    } catch (voiceErr) {
+      console.error('Voice finder init error:', voiceErr);
     }
-
-    let recognition = null;
-    let isListening = false;
-    let lastJumpedNum = null;
-
-    function setMicUI(listening) {
-      isListening = listening;
-      listenMicLabel.textContent = listening ? 'सुन रहा हूँ...' : 'श्लोक सुनकर खोजें';
-      listenMicBtn.classList.toggle('bg-maroon-700', listening);
-      listenMicBtn.classList.toggle('text-parchment-50', listening);
-      listenMicBtn.classList.toggle('animate-pulse', listening);
-      listenMicBtn.classList.toggle('bg-parchment-50', !listening);
-      listenMicBtn.classList.toggle('text-maroon-800', !listening);
-    }
-
-    listenMicBtn.addEventListener('click', () => {
-      if (!SpeechRecognition) {
-        showToast('Voice search is not supported in this browser.');
-        return;
-      }
-
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-
-      recognition = new SpeechRecognition();
-      recognition.lang = 'hi-IN';
-      recognition.interimResults = true;
-      recognition.continuous = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        lastJumpedNum = null;
-        setMicUI(true);
-        showToast('सुन रहा हूँ... पूरा एक पद/पंक्ति बोलें');
-      };
-
-      recognition.onresult = (event) => {
-        let transcript = '';
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript + ' ';
-        }
-        const cleanTranscript = transcript.trim();
-        const matchNum = findBestMatchingShloka(cleanTranscript);
-        const isFinal = event.results[event.results.length - 1].isFinal;
-
-        if (matchNum && matchNum !== lastJumpedNum) {
-          lastJumpedNum = matchNum;
-          if (state.mode === 'mahima') setMode('parallel-hindi');
-          jumpTo(matchNum);
-          showToast(`श्लोक ${matchNum} मिला 🙏`);
-          recognition.stop();
-        } else if (isFinal && !matchNum) {
-          const preview = cleanTranscript.length > 28 ? cleanTranscript.slice(0, 28) + '…' : cleanTranscript;
-          showToast(`सुना: "${preview}" — थोड़ा और स्पष्ट बोलें`);
-        }
-      };
-
-      recognition.onerror = (event) => {
-        setMicUI(false);
-        if (event.error === 'not-allowed') {
-          showToast('Please allow microphone access in your browser.');
-        } else if (event.error === 'no-speech') {
-          showToast('No chanting heard. Please try again.');
-        } else {
-          showToast('Could not detect shloka. Try again.');
-        }
-      };
-
-      recognition.onend = () => {
-        setMicUI(false);
-      };
-
-      try {
-        recognition.start();
-      } catch (e) {
-        setMicUI(false);
-        showToast('Unable to start microphone.');
-      }
-    });
 
     // Daily Niyam (दैनिक नियम) Banner Logic
     const KEY_NIYAM = 'bhaktamar_daily_niyam_v1';
